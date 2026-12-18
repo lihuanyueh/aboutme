@@ -1,0 +1,872 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AI 只在頭尾出手，寫出研討會文章和海報排版｜Leo 的 AI 協作案例集</title>
+<meta name="description" content="前期整理素材、討論方向，定稿前檢查數字和格式；正文由作者自己寫。同一套流程寫出研討會摘要、全文和海報。">
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600&family=Work+Sans:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap');
+
+  :root {
+    --bg: #faf3e3;
+    --surface: #fffcf3;
+    --surface-raised: #ffffff;
+    --ink: #2b2117;
+    --ink-soft: #71624c;
+    --ink-faint: #a3937a;
+    --line: #e8d9b8;
+    --line-soft: #f1e6cc;
+    --accent: #b8791f;
+    --accent-ink: #7a4e13;
+    --accent-soft: #f4e2b3;
+    --accent-soft-line: #e2c67f;
+    --shadow: 0 1px 2px rgba(43,33,23,0.05), 0 8px 24px rgba(43,33,23,0.07);
+  }
+
+  /* 固定使用淺底深字，不隨系統深色模式切換 */
+
+  * { box-sizing: border-box; }
+
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--ink);
+    font-family: 'Work Sans', 'Noto Sans TC', system-ui, sans-serif;
+    line-height: 1.7;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  h1, h2, h3 {
+    font-family: 'Fraunces', 'Noto Serif TC', serif;
+    font-weight: 600;
+    text-wrap: balance;
+    color: var(--ink);
+    margin: 0;
+  }
+
+  .mono {
+    font-family: 'JetBrains Mono', ui-monospace, monospace;
+  }
+
+  a { color: var(--accent-ink); }
+
+  .shell {
+    max-width: 1080px;
+    margin: 0 auto;
+    padding: 0 28px 96px;
+  }
+
+  /* ---- top nav ---- */
+  .topnav {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    max-width: 1080px;
+    margin: 0 auto;
+    padding: 28px 28px 0;
+  }
+  .topnav a {
+    text-decoration: none;
+    color: var(--ink-soft);
+    font-size: 0.85rem;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    transition: color 0.15s ease;
+  }
+  .topnav a:hover { color: var(--accent-ink); }
+
+  /* ---- header ---- */
+  .entry-header {
+    padding: 56px 0 44px;
+    border-bottom: 1px solid var(--line);
+    margin-bottom: 48px;
+  }
+  .eyebrow {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 0.8rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--accent-ink);
+    margin-bottom: 18px;
+  }
+  .eyebrow::before {
+    content: "";
+    width: 22px;
+    height: 1px;
+    background: var(--accent);
+  }
+  .entry-header h1 {
+    font-size: clamp(2rem, 4.4vw, 3rem);
+    line-height: 1.15;
+    max-width: none;
+  }
+  .tldr {
+    margin-top: 22px;
+    font-size: 1.08rem;
+    color: var(--ink-soft);
+    max-width: 62ch;
+  }
+  .meta-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-top: 28px;
+  }
+  .tag {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.72rem;
+    letter-spacing: 0.02em;
+    padding: 5px 11px;
+    border-radius: 100px;
+    border: 1px solid var(--line);
+    color: var(--ink-soft);
+    background: var(--surface);
+  }
+  .tag.accent {
+    border-color: var(--accent-soft-line);
+    background: var(--accent-soft);
+    color: var(--accent-ink);
+  }
+
+  .for-who {
+    margin-top: 26px;
+    padding: 16px 20px;
+    background: var(--surface);
+    border: 1px solid var(--line-soft);
+    border-radius: 10px;
+    font-size: 0.92rem;
+    color: var(--ink-soft);
+    max-width: 62ch;
+  }
+  .for-who strong { color: var(--ink); font-weight: 600; }
+
+  /* ---- article layout ---- */
+  .layout {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 8px;
+  }
+
+  section.block { margin-bottom: 64px; }
+
+  .block-head {
+    display: flex;
+    align-items: baseline;
+    gap: 14px;
+    margin-bottom: 22px;
+  }
+  .block-num {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.85rem;
+    color: var(--accent-ink);
+    background: var(--accent-soft);
+    border: 1px solid var(--accent-soft-line);
+    width: 30px;
+    height: 30px;
+    border-radius: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+  .block-head h2 {
+    font-size: 1.5rem;
+  }
+
+  .prose {
+    max-width: 68ch;
+    color: var(--ink);
+    font-size: 1.02rem;
+  }
+  .prose p + p { margin-top: 1em; }
+  .prose ul {
+    margin: 0;
+    padding-left: 1.15em;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .prose p + ul { margin-top: 12px; }
+  .prose ul li { padding-left: 4px; }
+  .prose ul li::marker { color: var(--accent-ink); }
+
+  /* ---- sub-groups inside 逐步研討 ---- */
+  .subgroup {
+    margin-top: 34px;
+    padding-top: 28px;
+    border-top: 1px dashed var(--line);
+  }
+  .subgroup:first-child { margin-top: 0; padding-top: 0; border-top: none; }
+  .subgroup h3 {
+    font-size: 1.02rem;
+    font-family: 'Work Sans', sans-serif;
+    font-weight: 600;
+    color: var(--ink);
+    margin-bottom: 10px;
+  }
+  .subgroup .prose { font-size: 0.98rem; }
+
+  /* prompt transcript */
+  .transcript {
+    margin-top: 14px;
+    border-left: 2px solid var(--line);
+    padding-left: 18px;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+  .transcript .line {
+    font-size: 0.92rem;
+  }
+  .transcript .who {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.7rem;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: var(--ink-faint);
+    display: block;
+    margin-bottom: 3px;
+  }
+  .transcript .quote {
+    color: var(--ink-soft);
+    font-style: italic;
+  }
+
+  /* pitfalls list */
+  .pitfall-list {
+    list-style: none;
+    margin: 14px 0 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+  .pitfall-list li {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    font-size: 0.95rem;
+    color: var(--ink-soft);
+  }
+  .pitfall-list li .mark {
+    flex: 0 0 auto;
+    width: 20px;
+    height: 20px;
+    margin-top: 2px;
+    border-radius: 5px;
+    background: var(--accent-soft);
+    border: 1px solid var(--accent-soft-line);
+    color: var(--accent-ink);
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.72rem;
+    font-weight: 600;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .pitfall-list li .text { flex: 1 1 auto; }
+  .pitfall-list li strong { color: var(--ink); font-weight: 600; }
+
+  /* tech chips */
+  .tech-chips {
+    margin-top: 14px;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .tech-chip {
+    position: relative;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.78rem;
+    padding: 6px 12px;
+    border-radius: 6px;
+    background: var(--surface);
+    border: 1px solid var(--line);
+    color: var(--ink-soft);
+    cursor: default;
+  }
+  .tech-chip:hover,
+  .tech-chip:focus-visible {
+    border-color: var(--accent-soft-line);
+    color: var(--accent-ink);
+    outline: none;
+  }
+  .tech-chip::after {
+    content: attr(data-tip);
+    position: absolute;
+    bottom: calc(100% + 10px);
+    left: 50%;
+    transform: translateX(-50%) translateY(4px);
+    width: max-content;
+    max-width: 220px;
+    background: var(--ink);
+    color: var(--bg);
+    font-family: 'Work Sans', sans-serif;
+    font-size: 0.78rem;
+    line-height: 1.5;
+    text-align: left;
+    padding: 9px 12px;
+    border-radius: 8px;
+    box-shadow: 0 8px 20px rgba(43,33,23,0.18);
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.15s ease, transform 0.15s ease;
+    z-index: 20;
+  }
+  .tech-chip::before {
+    content: "";
+    position: absolute;
+    bottom: calc(100% + 5px);
+    left: 50%;
+    transform: translateX(-50%);
+    border: 5px solid transparent;
+    border-top-color: var(--ink);
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.15s ease;
+    z-index: 20;
+  }
+  .tech-chip:hover::after, .tech-chip:focus-visible::after,
+  .tech-chip:hover::before, .tech-chip:focus-visible::before {
+    opacity: 1;
+    transform: translateX(-50%) translateY(0);
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .tech-chip::after, .tech-chip::before { transition: none; }
+  }
+
+  /* decision points */
+  .decisions {
+    margin-top: 36px;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+  .decisions-label {
+    font-size: 0.78rem;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--accent-ink);
+    font-family: 'JetBrains Mono', monospace;
+    margin-bottom: 4px;
+  }
+  .decision {
+    background: var(--accent-soft);
+    border: 1px solid var(--accent-soft-line);
+    border-radius: 10px;
+    padding: 18px 20px;
+    display: grid;
+    grid-template-columns: auto 1fr;
+    gap: 16px;
+    align-items: start;
+  }
+  .decision .idx {
+    font-family: 'Fraunces', serif;
+    font-size: 1.6rem;
+    color: var(--accent-ink);
+    line-height: 1;
+    opacity: 0.55;
+  }
+  .decision h4 {
+    margin: 0 0 4px;
+    font-size: 0.98rem;
+    font-weight: 600;
+    color: var(--accent-ink);
+    font-family: 'Work Sans', sans-serif;
+  }
+  .decision p {
+    margin: 0;
+    font-size: 0.92rem;
+    color: var(--ink);
+  }
+
+  /* result cards */
+  .results-grid {
+    margin-top: 22px;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    gap: 18px;
+  }
+  .result-card {
+    background: var(--surface);
+    border: 1px solid var(--line-soft);
+    border-radius: 12px;
+    padding: 22px;
+    box-shadow: var(--shadow);
+  }
+  .result-card .kicker {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.7rem;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: var(--accent-ink);
+    margin-bottom: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+  .result-card h4 {
+    font-family: 'Fraunces', serif;
+    font-size: 1.15rem;
+    font-weight: 600;
+    margin: 0 0 8px;
+  }
+  .result-card p {
+    font-size: 0.9rem;
+    color: var(--ink-soft);
+    margin: 0;
+  }
+
+  .result-card--clickable {
+    display: block;
+    width: 100%;
+    text-align: left;
+    font: inherit;
+    color: inherit;
+    cursor: pointer;
+    transition: transform 0.15s ease, border-color 0.15s ease;
+  }
+  .result-card--clickable .peek {
+    text-transform: none;
+    letter-spacing: 0;
+    color: var(--ink-faint);
+    font-size: 0.72rem;
+    opacity: 0;
+    transition: opacity 0.15s ease;
+  }
+  .result-card--clickable:hover,
+  .result-card--clickable:focus-visible {
+    border-color: var(--accent-soft-line);
+    transform: translateY(-2px);
+  }
+  .result-card--clickable:hover .peek,
+  .result-card--clickable:focus-visible .peek {
+    opacity: 1;
+  }
+  .result-card--clickable:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+  }
+
+  /* ---- modal ---- */
+  .modal-backdrop {
+    position: fixed;
+    inset: 0;
+    background: rgba(20, 15, 8, 0.5);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 24px;
+    z-index: 100;
+    opacity: 0;
+    transition: opacity 0.18s ease;
+  }
+  .modal-backdrop[hidden] { display: none; }
+  .modal-backdrop.is-open { opacity: 1; }
+
+  .modal {
+    background: var(--surface-raised);
+    border: 1px solid var(--line-soft);
+    border-radius: 16px;
+    max-width: 560px;
+    width: 100%;
+    max-height: min(80vh, 700px);
+    overflow-y: auto;
+    padding: 34px 34px 30px;
+    box-shadow: 0 20px 60px rgba(43,33,23,0.25);
+    position: relative;
+    transform: translateY(10px) scale(0.98);
+    transition: transform 0.18s ease;
+  }
+  .modal-backdrop.is-open .modal {
+    transform: translateY(0) scale(1);
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .modal-backdrop, .modal { transition: none; }
+  }
+
+  .modal-close {
+    position: absolute;
+    top: 18px;
+    right: 18px;
+    width: 32px;
+    height: 32px;
+    border-radius: 8px;
+    border: 1px solid var(--line);
+    background: var(--surface);
+    color: var(--ink-soft);
+    font-size: 1.1rem;
+    line-height: 1;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .modal-close:hover { border-color: var(--accent-soft-line); color: var(--accent-ink); }
+  .modal-close:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+  .modal .kicker {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.72rem;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: var(--accent-ink);
+    display: block;
+    margin-bottom: 10px;
+  }
+  .modal h3 {
+    font-size: 1.35rem;
+    margin-bottom: 12px;
+    padding-right: 30px;
+  }
+  .modal .modal-lead {
+    font-size: 0.95rem;
+    color: var(--ink-soft);
+    margin-bottom: 26px;
+  }
+  .modal h5 {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.78rem;
+    text-transform: uppercase;
+    letter-spacing: 0.03em;
+    color: var(--ink-faint);
+    font-weight: 500;
+    margin: 0 0 12px;
+  }
+  .modal-section + .modal-section { margin-top: 26px; }
+  .trigger-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .trigger-tags span {
+    font-size: 0.82rem;
+    padding: 5px 12px;
+    border-radius: 100px;
+    background: var(--accent-soft);
+    border: 1px solid var(--accent-soft-line);
+    color: var(--accent-ink);
+  }
+  .modal-steps {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+  .modal-steps li {
+    display: grid;
+    grid-template-columns: 24px 1fr;
+    gap: 12px;
+    font-size: 0.92rem;
+    color: var(--ink);
+  }
+  .modal-steps .step-num {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.75rem;
+    color: var(--accent-ink);
+    background: var(--accent-soft);
+    border: 1px solid var(--accent-soft-line);
+    width: 24px;
+    height: 24px;
+    border-radius: 6px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .modal-steps strong { font-weight: 600; }
+  .modal-note {
+    margin-top: 26px;
+    padding: 14px 16px;
+    border-radius: 10px;
+    background: var(--bg);
+    border: 1px solid var(--line-soft);
+    font-size: 0.85rem;
+    color: var(--ink-soft);
+  }
+
+  /* future two column */
+  .future-grid {
+    margin-top: 22px;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 24px;
+  }
+  .future-col h3 {
+    font-size: 0.95rem;
+    font-family: 'JetBrains Mono', monospace;
+    text-transform: uppercase;
+    letter-spacing: 0.03em;
+    color: var(--ink-faint);
+    font-weight: 500;
+    margin-bottom: 12px;
+  }
+  .future-col .prose { font-size: 0.95rem; }
+
+  /* checklist */
+  .checklist-block {
+    background: var(--surface);
+    border: 1px solid var(--line-soft);
+    border-radius: 14px;
+    padding: 36px 36px;
+  }
+  .checklist-block h2 { font-size: 1.4rem; margin-bottom: 8px; }
+  .checklist-block .sub { color: var(--ink-soft); font-size: 0.92rem; margin-bottom: 22px; }
+  .checklist {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+  .checklist li {
+    display: grid;
+    grid-template-columns: 22px 1fr;
+    gap: 12px;
+    font-size: 0.96rem;
+    align-items: start;
+  }
+  .checklist li::before {
+    content: "";
+    width: 18px;
+    height: 18px;
+    border-radius: 5px;
+    border: 1.5px solid var(--accent);
+    margin-top: 2px;
+  }
+
+  footer {
+    max-width: 1080px;
+    margin: 0 auto;
+    padding: 40px 28px 60px;
+    border-top: 1px solid var(--line);
+    color: var(--ink-faint);
+    font-size: 0.82rem;
+    display: flex;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+
+  /* transcript result annotation — 用來標「這句prompt送出後，結果從什麼變成什麼」 */
+  .transcript .result {
+    margin-top: 2px;
+    font-size: 0.88rem;
+    color: var(--accent-ink);
+    display: flex;
+    gap: 6px;
+  }
+  .transcript .result::before { content: "→"; flex-shrink: 0; }
+
+  /* before / after compare — 用在有明確前後差異的關鍵決策點 */
+  .compare-box {
+    margin-top: 16px;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1px;
+    background: var(--line);
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    overflow: hidden;
+  }
+  .compare-col {
+    background: var(--surface);
+    padding: 16px 18px;
+  }
+  .compare-col.after { background: var(--accent-soft); }
+  .compare-label {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.7rem;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: var(--ink-faint);
+    margin-bottom: 8px;
+    display: block;
+  }
+  .compare-col.after .compare-label { color: var(--accent-ink); }
+  .compare-col p { margin: 0; font-size: 0.92rem; color: var(--ink); }
+
+  /* screenshots — 只放實際存在的畫面，不要用來佔位 */
+  .screenshot-grid {
+    margin-top: 22px;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 20px;
+  }
+  .screenshot-card {
+    margin: 0;
+    background: var(--surface);
+    border: 1px solid var(--line-soft);
+    border-radius: 12px;
+    overflow: hidden;
+    box-shadow: var(--shadow);
+  }
+  .screenshot-card img {
+    display: block;
+    width: 100%;
+    height: auto;
+    max-height: 420px;
+    object-fit: contain;
+    background: #fff;
+    border-bottom: 1px solid var(--line-soft);
+  }
+  .screenshot-card figcaption {
+    padding: 14px 16px;
+    font-size: 0.86rem;
+    color: var(--ink-soft);
+  }
+  .screenshot-card figcaption strong { color: var(--ink); font-weight: 600; display: block; margin-bottom: 2px; }
+
+  .illus-pair {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+    gap: 18px;
+    margin-top: 16px;
+  }
+  .illus-figure {
+    background: var(--surface);
+    border: 1px solid var(--line-soft);
+    border-radius: 10px;
+    padding: 14px;
+    margin: 0;
+  }
+  .illus-figure img {
+    width: 100%;
+    height: auto;
+    border-radius: 6px;
+    border: 1px solid var(--line);
+    display: block;
+  }
+  .illus-figure figcaption {
+    margin-top: 10px;
+    font-size: 0.75rem;
+    color: var(--ink-faint);
+    font-family: 'JetBrains Mono', monospace;
+    text-transform: uppercase;
+    letter-spacing: 0.03em;
+  }
+
+  .stat-row { display:grid; grid-template-columns:repeat(auto-fit,minmax(130px,1fr)); gap:14px; margin-top:22px; }
+  .stat-box { background:var(--surface); border:1px solid var(--line-soft); border-radius:10px; padding:18px 16px; box-shadow:var(--shadow); }
+  .stat-box .num { font-family:'Fraunces',serif; font-size:2rem; color:var(--accent-ink); line-height:1.1; }
+  .stat-box .lbl { font-size:0.82rem; color:var(--ink-soft); margin-top:4px; }
+
+  /* 導言：場景或數字切入的短段落 */
+  .lede { margin-top: 24px; max-width: 62ch; }
+  .lede p { margin: 0; font-size: 1.1rem; color: var(--ink); }
+  .lede p + p { margin-top: 0.8em; font-size: 1rem; color: var(--ink-soft); }
+
+  /* 3 個重點 */
+  .keypoints {
+    margin-top: 26px;
+    max-width: 62ch;
+    background: var(--surface-raised);
+    border: 1px solid var(--accent-soft-line);
+    border-left: 4px solid var(--accent);
+    border-radius: 10px;
+    padding: 18px 22px;
+  }
+  .keypoints-label {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.72rem;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--accent-ink);
+    margin-bottom: 10px;
+  }
+  .keypoints ol { margin: 0; padding-left: 1.3em; display: flex; flex-direction: column; gap: 8px; }
+  .keypoints li { font-size: 0.98rem; }
+  .keypoints li::marker { color: var(--accent-ink); font-family: 'JetBrains Mono', monospace; }
+
+  .block-lead { max-width: 68ch; font-size: 1.04rem; margin: 0 0 16px; }
+  .section-label {
+    font-size: 0.78rem; letter-spacing: 0.06em; text-transform: uppercase;
+    color: var(--accent-ink); font-family: 'JetBrains Mono', monospace; margin: 30px 0 6px;
+  }
+  .decision .compare-box { margin-top: 12px; }
+  .decision .illus-pair { margin-top: 12px; }
+
+  /* 結尾回扣導言 */
+  .coda {
+    max-width: 62ch;
+    margin: 0 0 40px;
+    font-family: 'Fraunces', 'Noto Serif TC', serif;
+    font-size: 1.2rem;
+    line-height: 1.6;
+    color: var(--ink);
+    border-top: 1px solid var(--line);
+    padding-top: 28px;
+  }
+
+  @media (max-width: 600px) {
+    .shell { padding: 0 18px 72px; }
+    .topnav { padding: 22px 18px 0; }
+    .entry-header { padding: 40px 0 32px; }
+    .checklist-block { padding: 28px 22px; }
+    .compare-box { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+<div class="topnav">
+  <a href="index.html">← 案例集索引</a>
+  <span class="mono" style="font-size:0.78rem; color: var(--ink-faint);">案例 06</span>
+</div>
+<div class="shell">
+  <header class="entry-header">
+    <div class="eyebrow">案例 06</div>
+    <h1>AI 只在頭尾出手，寫出研討會文章和海報排版</h1>
+    <div class="lede"><p>「伏流水貢獻 51.4%」。有一版稿子把這句的主詞寫成了地面水，意思整個顛倒，是定稿前逐句對回那份 57 MB 的報告書才抓到的。</p><p>工程顧問做完的調查，常常只留在報告書裡。投稿研討會是把成果變成專業聲量的機會，但摘要只有幾百字，方向一選錯、數字一寫錯，評審就不會往下看。</p></div>
+    <div class="meta-row"><span class="tag accent">成果類型：摘要、全文、海報 + Skill</span><span class="tag">2026</span></div>
+    <div class="for-who"><strong>適合誰看：</strong>要投稿研討會的工程師、研究人員、顧問。</div>
+    <div class="keypoints"><div class="keypoints-label">3 個重點</div><ol><li><strong>AI 只用在頭尾</strong>：前期整理、討論方向，定稿前檢查</li><li>每個數字都要<strong>找得到出處</strong>，找不到就加「約」或改寫</li><li>第一篇走完就<strong>封裝成 skill</strong>，之後直接套用</li></ol></div>
+  </header>
+  <div class="layout">
+    <section class='block'><div class='block-head'><span class='block-num'>01</span><h2>摘要難寫，難在方向和數字，不在文筆</h2></div><p class='block-lead'>同一份研究，可以寫工程史、保存策略或調查方法，選錯了寫得再好也白費。</p><div class='prose'><ul><li><strong>數字</strong>：報告書動輒上百頁，年份、比例一混就失去可信度</li><li><strong>格式</strong>：每個研討會的字型、字數、腳注規定都不同</li><li><strong>沒有流程</strong>：每次都從頭想結構和切角</li></ul></div></section><section class='block'><div class='block-head'><span class='block-num'>02</span><h2>AI 只在頭尾出手：前面陪你想，最後幫你查</h2></div><p class='block-lead'>研究和文字都是作者的；AI 用在最容易出錯、也最花時間的兩段。</p><div class='prose'><ul><li><strong>前期</strong>：讀報告書、整理素材，提出 3–4 個方向一起討論</li><li><strong>中段</strong>：結構、題目、正文由作者自己寫</li><li><strong>定稿前</strong>：逐句對回報告書，檢查數字、年份、歸因和格式</li><li><strong>揭露</strong>：投稿時依各研討會規定，說明 AI 用在哪裡</li></ul></div><div class='decisions'><div class='decisions-label'>關鍵決策點</div><div class='decision'><span class='idx'>1</span><div><h4>先討論方向，不急著寫</h4><p>讀完素材先提方向選項；有時最後是把兩個方向合併成一個框架。</p></div></div><div class='decision'><span class='idx'>2</span><div><h4>數字歸因要精確</h4><p>「伏流水佔 51.4%」和「地面水佔 51.4%」只差兩個字，意思相反。每個數字都追回報告書原文。</p></div></div><div class='decision'><span class='idx'>3</span><div><h4>流程封裝成 skill</h4><p>第一篇走完就封裝，之後不同研討會、不同格式都直接套用，不用重想結構。</p></div></div></div><div class='section-label'>踩過的坑</div><ul class='pitfall-list'><li><span class='mark'>A</span><span class='text'><strong>兩個不同年代的事件被寫成同一件事。</strong> 例如創設年和設施興建年。</span></li><li><span class='mark'>B</span><span class='text'><strong>「建設逾幾年」的主詞弄錯。</strong> 指的是部分設施，不是整個工程。</span></li><li><span class='mark'>C</span><span class='text'><strong>合法且必要的修復工程，被用「爭議」定性。</strong> 立場用詞也要人把關。</span></li></ul><div class='section-label'>用到的工具</div><div class='tech-chips'><span class='tech-chip' tabindex='0' data-tip='先討論方向、素材核實優先的投稿 skill'>conference-paper-abstract</span><span class='tech-chip' tabindex='0' data-tip='依研討會格式產出投稿檔'>Word</span></div></section><section class='block'><div class='block-head'><span class='block-num'>03</span><h2>摘要、全文和海報，用同一套流程</h2></div><p class='block-lead'>三種產出都是投稿檔，沒有公開網址。</p><div class='results-grid'><button type='button' class='result-card result-card--clickable' data-modal='m-abs' aria-haspopup='dialog'><span class='kicker'>投稿<span class='peek'>點看說明 ↗</span></span><h4>研討會摘要</h4><p>不同研討會、不同格式，同一套流程</p></button><button type='button' class='result-card result-card--clickable' data-modal='m-full' aria-haspopup='dialog'><span class='kicker'>投稿<span class='peek'>點看說明 ↗</span></span><h4>全文</h4><p>從摘要延伸成完整論文，一版一版修到定稿</p></button><button type='button' class='result-card result-card--clickable' data-modal='m-poster' aria-haspopup='dialog'><span class='kicker'>壁報<span class='peek'>點看說明 ↗</span></span><h4>海報排版</h4><p>80×120 公分壁報，排版 prompt 一起留下</p></button></div></section><section class='block'><div class='block-head'><span class='block-num'>04</span><h2>從投稿延伸到計畫書和成果報告</h2></div><div class='future-grid'><div class='future-col'><h3>本專案精進</h3><div class='prose'><ul><li>建立各研討會的格式參數表</li><li>加入學術版與科普版兩種語氣</li></ul></div></div><div class='future-col'><h3>延伸應用</h3><div class='prose'><ul><li>計畫書申請、成果報告</li><li>英文或日文研討會投稿</li></ul></div></div></div></section>
+    <p class="coda">51.4% 這種數字，現在定稿前一定會被拿回報告書對一次。</p>
+    <section class="block checklist-block">
+      <h2>如果你也想試試看</h2>
+      <ul class="checklist"><li>把報告書和研討會的格式規定一起交給 Claude</li><li>要它先提 3 個方向，不准先寫</li><li>正文自己寫，定稿前再請它逐句對回報告書</li></ul>
+    </section>
+  </div>
+</div>
+<footer>
+  <span>Leo 的 AI 協作案例集</span>
+  <span class="mono">案例 06 / 2026</span>
+</footer>
+<div class='modal-backdrop' id='m-abs' hidden><div class='modal' role='dialog' aria-modal='true' aria-labelledby='m-abs-title'><button type='button' class='modal-close' aria-label='關閉'>×</button><span class='kicker'>投稿</span><h3 id='m-abs-title'>研討會摘要</h3><p class='modal-lead'>方向和結構由作者決定，AI 負責前期整理和定稿檢查。</p><div class='modal-section'><h5>運作邏輯</h5><ul class='modal-steps'><li><span class='step-num'>1</span><span><strong>情境</strong> — 先確認投稿的研討會與格式</span></li><li><span class='step-num'>2</span><span><strong>方向</strong> — 提出 3–4 個方向討論</span></li><li><span class='step-num'>3</span><span><strong>檢查</strong> — 定稿前逐句對回報告書</span></li></ul></div><div class='modal-note'>投稿檔，沒有公開網址。</div></div></div><div class='modal-backdrop' id='m-full' hidden><div class='modal' role='dialog' aria-modal='true' aria-labelledby='m-full-title'><button type='button' class='modal-close' aria-label='關閉'>×</button><span class='kicker'>投稿</span><h3 id='m-full-title'>全文</h3><p class='modal-lead'>摘要通過後延伸成完整論文。</p><div class='modal-section'><h5>運作邏輯</h5><ul class='modal-steps'><li><span class='step-num'>1</span><span><strong>延伸</strong> — 依摘要擴寫章節</span></li><li><span class='step-num'>2</span><span><strong>修訂</strong> — 一版一版修到定稿</span></li><li><span class='step-num'>3</span><span><strong>檢查</strong> — 數字、年份、引用逐一核對</span></li></ul></div><div class='modal-note'>投稿檔，沒有公開網址。</div></div></div><div class='modal-backdrop' id='m-poster' hidden><div class='modal' role='dialog' aria-modal='true' aria-labelledby='m-poster-title'><button type='button' class='modal-close' aria-label='關閉'>×</button><span class='kicker'>壁報</span><h3 id='m-poster-title'>海報排版</h3><p class='modal-lead'>把論文內容轉成 80×120 公分的壁報。</p><div class='modal-section'><h5>運作邏輯</h5><ul class='modal-steps'><li><span class='step-num'>1</span><span><strong>取捨</strong> — 挑出最值得被記住的 1–2 件事</span></li><li><span class='step-num'>2</span><span><strong>排版</strong> — 用固定的排版 prompt 產出版面</span></li><li><span class='step-num'>3</span><span><strong>檢查</strong> — 字級與圖表在遠處看得清楚</span></li></ul></div><div class='modal-note'>排版 prompt 留在專案資料夾，下次直接用。</div></div></div>
+<script>
+(function () {
+  var lastTrigger = null;
+  function open(bd, trig) {
+    lastTrigger = trig; bd.hidden = false;
+    requestAnimationFrame(function () { bd.classList.add('is-open'); });
+    bd.querySelector('.modal-close').focus();
+  }
+  function close(bd) {
+    bd.classList.remove('is-open');
+    setTimeout(function () { bd.hidden = true; }, 180);
+    if (lastTrigger) lastTrigger.focus();
+  }
+  document.querySelectorAll('[data-modal]').forEach(function (t) {
+    t.addEventListener('click', function () { open(document.getElementById(t.dataset.modal), t); });
+  });
+  document.querySelectorAll('.modal-backdrop').forEach(function (bd) {
+    bd.querySelector('.modal-close').addEventListener('click', function () { close(bd); });
+    bd.addEventListener('click', function (e) { if (e.target === bd) close(bd); });
+  });
+  document.addEventListener('keydown', function (e) {
+    if (e.key !== 'Escape') return;
+    document.querySelectorAll('.modal-backdrop.is-open').forEach(close);
+  });
+})();
+</script>
+</body>
+</html>

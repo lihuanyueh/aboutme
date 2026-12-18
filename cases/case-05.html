@@ -1,0 +1,872 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>15 年的體檢報告放在一起，才看得出單看一年看不出的問題｜Leo 的 AI 協作案例集</title>
+<meta name="description" content="47 份、跨 15 年、6 類以上來源的體檢報告，整合成一份長期趨勢報告；抓出的問題經抽血和門診確認。">
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600&family=Work+Sans:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap');
+
+  :root {
+    --bg: #faf3e3;
+    --surface: #fffcf3;
+    --surface-raised: #ffffff;
+    --ink: #2b2117;
+    --ink-soft: #71624c;
+    --ink-faint: #a3937a;
+    --line: #e8d9b8;
+    --line-soft: #f1e6cc;
+    --accent: #b8791f;
+    --accent-ink: #7a4e13;
+    --accent-soft: #f4e2b3;
+    --accent-soft-line: #e2c67f;
+    --shadow: 0 1px 2px rgba(43,33,23,0.05), 0 8px 24px rgba(43,33,23,0.07);
+  }
+
+  /* 固定使用淺底深字，不隨系統深色模式切換 */
+
+  * { box-sizing: border-box; }
+
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--ink);
+    font-family: 'Work Sans', 'Noto Sans TC', system-ui, sans-serif;
+    line-height: 1.7;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  h1, h2, h3 {
+    font-family: 'Fraunces', 'Noto Serif TC', serif;
+    font-weight: 600;
+    text-wrap: balance;
+    color: var(--ink);
+    margin: 0;
+  }
+
+  .mono {
+    font-family: 'JetBrains Mono', ui-monospace, monospace;
+  }
+
+  a { color: var(--accent-ink); }
+
+  .shell {
+    max-width: 1080px;
+    margin: 0 auto;
+    padding: 0 28px 96px;
+  }
+
+  /* ---- top nav ---- */
+  .topnav {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    max-width: 1080px;
+    margin: 0 auto;
+    padding: 28px 28px 0;
+  }
+  .topnav a {
+    text-decoration: none;
+    color: var(--ink-soft);
+    font-size: 0.85rem;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    transition: color 0.15s ease;
+  }
+  .topnav a:hover { color: var(--accent-ink); }
+
+  /* ---- header ---- */
+  .entry-header {
+    padding: 56px 0 44px;
+    border-bottom: 1px solid var(--line);
+    margin-bottom: 48px;
+  }
+  .eyebrow {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 0.8rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--accent-ink);
+    margin-bottom: 18px;
+  }
+  .eyebrow::before {
+    content: "";
+    width: 22px;
+    height: 1px;
+    background: var(--accent);
+  }
+  .entry-header h1 {
+    font-size: clamp(2rem, 4.4vw, 3rem);
+    line-height: 1.15;
+    max-width: none;
+  }
+  .tldr {
+    margin-top: 22px;
+    font-size: 1.08rem;
+    color: var(--ink-soft);
+    max-width: 62ch;
+  }
+  .meta-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-top: 28px;
+  }
+  .tag {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.72rem;
+    letter-spacing: 0.02em;
+    padding: 5px 11px;
+    border-radius: 100px;
+    border: 1px solid var(--line);
+    color: var(--ink-soft);
+    background: var(--surface);
+  }
+  .tag.accent {
+    border-color: var(--accent-soft-line);
+    background: var(--accent-soft);
+    color: var(--accent-ink);
+  }
+
+  .for-who {
+    margin-top: 26px;
+    padding: 16px 20px;
+    background: var(--surface);
+    border: 1px solid var(--line-soft);
+    border-radius: 10px;
+    font-size: 0.92rem;
+    color: var(--ink-soft);
+    max-width: 62ch;
+  }
+  .for-who strong { color: var(--ink); font-weight: 600; }
+
+  /* ---- article layout ---- */
+  .layout {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 8px;
+  }
+
+  section.block { margin-bottom: 64px; }
+
+  .block-head {
+    display: flex;
+    align-items: baseline;
+    gap: 14px;
+    margin-bottom: 22px;
+  }
+  .block-num {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.85rem;
+    color: var(--accent-ink);
+    background: var(--accent-soft);
+    border: 1px solid var(--accent-soft-line);
+    width: 30px;
+    height: 30px;
+    border-radius: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+  .block-head h2 {
+    font-size: 1.5rem;
+  }
+
+  .prose {
+    max-width: 68ch;
+    color: var(--ink);
+    font-size: 1.02rem;
+  }
+  .prose p + p { margin-top: 1em; }
+  .prose ul {
+    margin: 0;
+    padding-left: 1.15em;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .prose p + ul { margin-top: 12px; }
+  .prose ul li { padding-left: 4px; }
+  .prose ul li::marker { color: var(--accent-ink); }
+
+  /* ---- sub-groups inside 逐步研討 ---- */
+  .subgroup {
+    margin-top: 34px;
+    padding-top: 28px;
+    border-top: 1px dashed var(--line);
+  }
+  .subgroup:first-child { margin-top: 0; padding-top: 0; border-top: none; }
+  .subgroup h3 {
+    font-size: 1.02rem;
+    font-family: 'Work Sans', sans-serif;
+    font-weight: 600;
+    color: var(--ink);
+    margin-bottom: 10px;
+  }
+  .subgroup .prose { font-size: 0.98rem; }
+
+  /* prompt transcript */
+  .transcript {
+    margin-top: 14px;
+    border-left: 2px solid var(--line);
+    padding-left: 18px;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+  .transcript .line {
+    font-size: 0.92rem;
+  }
+  .transcript .who {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.7rem;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: var(--ink-faint);
+    display: block;
+    margin-bottom: 3px;
+  }
+  .transcript .quote {
+    color: var(--ink-soft);
+    font-style: italic;
+  }
+
+  /* pitfalls list */
+  .pitfall-list {
+    list-style: none;
+    margin: 14px 0 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+  .pitfall-list li {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    font-size: 0.95rem;
+    color: var(--ink-soft);
+  }
+  .pitfall-list li .mark {
+    flex: 0 0 auto;
+    width: 20px;
+    height: 20px;
+    margin-top: 2px;
+    border-radius: 5px;
+    background: var(--accent-soft);
+    border: 1px solid var(--accent-soft-line);
+    color: var(--accent-ink);
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.72rem;
+    font-weight: 600;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .pitfall-list li .text { flex: 1 1 auto; }
+  .pitfall-list li strong { color: var(--ink); font-weight: 600; }
+
+  /* tech chips */
+  .tech-chips {
+    margin-top: 14px;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .tech-chip {
+    position: relative;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.78rem;
+    padding: 6px 12px;
+    border-radius: 6px;
+    background: var(--surface);
+    border: 1px solid var(--line);
+    color: var(--ink-soft);
+    cursor: default;
+  }
+  .tech-chip:hover,
+  .tech-chip:focus-visible {
+    border-color: var(--accent-soft-line);
+    color: var(--accent-ink);
+    outline: none;
+  }
+  .tech-chip::after {
+    content: attr(data-tip);
+    position: absolute;
+    bottom: calc(100% + 10px);
+    left: 50%;
+    transform: translateX(-50%) translateY(4px);
+    width: max-content;
+    max-width: 220px;
+    background: var(--ink);
+    color: var(--bg);
+    font-family: 'Work Sans', sans-serif;
+    font-size: 0.78rem;
+    line-height: 1.5;
+    text-align: left;
+    padding: 9px 12px;
+    border-radius: 8px;
+    box-shadow: 0 8px 20px rgba(43,33,23,0.18);
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.15s ease, transform 0.15s ease;
+    z-index: 20;
+  }
+  .tech-chip::before {
+    content: "";
+    position: absolute;
+    bottom: calc(100% + 5px);
+    left: 50%;
+    transform: translateX(-50%);
+    border: 5px solid transparent;
+    border-top-color: var(--ink);
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.15s ease;
+    z-index: 20;
+  }
+  .tech-chip:hover::after, .tech-chip:focus-visible::after,
+  .tech-chip:hover::before, .tech-chip:focus-visible::before {
+    opacity: 1;
+    transform: translateX(-50%) translateY(0);
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .tech-chip::after, .tech-chip::before { transition: none; }
+  }
+
+  /* decision points */
+  .decisions {
+    margin-top: 36px;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+  .decisions-label {
+    font-size: 0.78rem;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--accent-ink);
+    font-family: 'JetBrains Mono', monospace;
+    margin-bottom: 4px;
+  }
+  .decision {
+    background: var(--accent-soft);
+    border: 1px solid var(--accent-soft-line);
+    border-radius: 10px;
+    padding: 18px 20px;
+    display: grid;
+    grid-template-columns: auto 1fr;
+    gap: 16px;
+    align-items: start;
+  }
+  .decision .idx {
+    font-family: 'Fraunces', serif;
+    font-size: 1.6rem;
+    color: var(--accent-ink);
+    line-height: 1;
+    opacity: 0.55;
+  }
+  .decision h4 {
+    margin: 0 0 4px;
+    font-size: 0.98rem;
+    font-weight: 600;
+    color: var(--accent-ink);
+    font-family: 'Work Sans', sans-serif;
+  }
+  .decision p {
+    margin: 0;
+    font-size: 0.92rem;
+    color: var(--ink);
+  }
+
+  /* result cards */
+  .results-grid {
+    margin-top: 22px;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    gap: 18px;
+  }
+  .result-card {
+    background: var(--surface);
+    border: 1px solid var(--line-soft);
+    border-radius: 12px;
+    padding: 22px;
+    box-shadow: var(--shadow);
+  }
+  .result-card .kicker {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.7rem;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: var(--accent-ink);
+    margin-bottom: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+  .result-card h4 {
+    font-family: 'Fraunces', serif;
+    font-size: 1.15rem;
+    font-weight: 600;
+    margin: 0 0 8px;
+  }
+  .result-card p {
+    font-size: 0.9rem;
+    color: var(--ink-soft);
+    margin: 0;
+  }
+
+  .result-card--clickable {
+    display: block;
+    width: 100%;
+    text-align: left;
+    font: inherit;
+    color: inherit;
+    cursor: pointer;
+    transition: transform 0.15s ease, border-color 0.15s ease;
+  }
+  .result-card--clickable .peek {
+    text-transform: none;
+    letter-spacing: 0;
+    color: var(--ink-faint);
+    font-size: 0.72rem;
+    opacity: 0;
+    transition: opacity 0.15s ease;
+  }
+  .result-card--clickable:hover,
+  .result-card--clickable:focus-visible {
+    border-color: var(--accent-soft-line);
+    transform: translateY(-2px);
+  }
+  .result-card--clickable:hover .peek,
+  .result-card--clickable:focus-visible .peek {
+    opacity: 1;
+  }
+  .result-card--clickable:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+  }
+
+  /* ---- modal ---- */
+  .modal-backdrop {
+    position: fixed;
+    inset: 0;
+    background: rgba(20, 15, 8, 0.5);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 24px;
+    z-index: 100;
+    opacity: 0;
+    transition: opacity 0.18s ease;
+  }
+  .modal-backdrop[hidden] { display: none; }
+  .modal-backdrop.is-open { opacity: 1; }
+
+  .modal {
+    background: var(--surface-raised);
+    border: 1px solid var(--line-soft);
+    border-radius: 16px;
+    max-width: 560px;
+    width: 100%;
+    max-height: min(80vh, 700px);
+    overflow-y: auto;
+    padding: 34px 34px 30px;
+    box-shadow: 0 20px 60px rgba(43,33,23,0.25);
+    position: relative;
+    transform: translateY(10px) scale(0.98);
+    transition: transform 0.18s ease;
+  }
+  .modal-backdrop.is-open .modal {
+    transform: translateY(0) scale(1);
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .modal-backdrop, .modal { transition: none; }
+  }
+
+  .modal-close {
+    position: absolute;
+    top: 18px;
+    right: 18px;
+    width: 32px;
+    height: 32px;
+    border-radius: 8px;
+    border: 1px solid var(--line);
+    background: var(--surface);
+    color: var(--ink-soft);
+    font-size: 1.1rem;
+    line-height: 1;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .modal-close:hover { border-color: var(--accent-soft-line); color: var(--accent-ink); }
+  .modal-close:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+  .modal .kicker {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.72rem;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: var(--accent-ink);
+    display: block;
+    margin-bottom: 10px;
+  }
+  .modal h3 {
+    font-size: 1.35rem;
+    margin-bottom: 12px;
+    padding-right: 30px;
+  }
+  .modal .modal-lead {
+    font-size: 0.95rem;
+    color: var(--ink-soft);
+    margin-bottom: 26px;
+  }
+  .modal h5 {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.78rem;
+    text-transform: uppercase;
+    letter-spacing: 0.03em;
+    color: var(--ink-faint);
+    font-weight: 500;
+    margin: 0 0 12px;
+  }
+  .modal-section + .modal-section { margin-top: 26px; }
+  .trigger-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .trigger-tags span {
+    font-size: 0.82rem;
+    padding: 5px 12px;
+    border-radius: 100px;
+    background: var(--accent-soft);
+    border: 1px solid var(--accent-soft-line);
+    color: var(--accent-ink);
+  }
+  .modal-steps {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+  .modal-steps li {
+    display: grid;
+    grid-template-columns: 24px 1fr;
+    gap: 12px;
+    font-size: 0.92rem;
+    color: var(--ink);
+  }
+  .modal-steps .step-num {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.75rem;
+    color: var(--accent-ink);
+    background: var(--accent-soft);
+    border: 1px solid var(--accent-soft-line);
+    width: 24px;
+    height: 24px;
+    border-radius: 6px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .modal-steps strong { font-weight: 600; }
+  .modal-note {
+    margin-top: 26px;
+    padding: 14px 16px;
+    border-radius: 10px;
+    background: var(--bg);
+    border: 1px solid var(--line-soft);
+    font-size: 0.85rem;
+    color: var(--ink-soft);
+  }
+
+  /* future two column */
+  .future-grid {
+    margin-top: 22px;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 24px;
+  }
+  .future-col h3 {
+    font-size: 0.95rem;
+    font-family: 'JetBrains Mono', monospace;
+    text-transform: uppercase;
+    letter-spacing: 0.03em;
+    color: var(--ink-faint);
+    font-weight: 500;
+    margin-bottom: 12px;
+  }
+  .future-col .prose { font-size: 0.95rem; }
+
+  /* checklist */
+  .checklist-block {
+    background: var(--surface);
+    border: 1px solid var(--line-soft);
+    border-radius: 14px;
+    padding: 36px 36px;
+  }
+  .checklist-block h2 { font-size: 1.4rem; margin-bottom: 8px; }
+  .checklist-block .sub { color: var(--ink-soft); font-size: 0.92rem; margin-bottom: 22px; }
+  .checklist {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+  .checklist li {
+    display: grid;
+    grid-template-columns: 22px 1fr;
+    gap: 12px;
+    font-size: 0.96rem;
+    align-items: start;
+  }
+  .checklist li::before {
+    content: "";
+    width: 18px;
+    height: 18px;
+    border-radius: 5px;
+    border: 1.5px solid var(--accent);
+    margin-top: 2px;
+  }
+
+  footer {
+    max-width: 1080px;
+    margin: 0 auto;
+    padding: 40px 28px 60px;
+    border-top: 1px solid var(--line);
+    color: var(--ink-faint);
+    font-size: 0.82rem;
+    display: flex;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+
+  /* transcript result annotation — 用來標「這句prompt送出後，結果從什麼變成什麼」 */
+  .transcript .result {
+    margin-top: 2px;
+    font-size: 0.88rem;
+    color: var(--accent-ink);
+    display: flex;
+    gap: 6px;
+  }
+  .transcript .result::before { content: "→"; flex-shrink: 0; }
+
+  /* before / after compare — 用在有明確前後差異的關鍵決策點 */
+  .compare-box {
+    margin-top: 16px;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1px;
+    background: var(--line);
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    overflow: hidden;
+  }
+  .compare-col {
+    background: var(--surface);
+    padding: 16px 18px;
+  }
+  .compare-col.after { background: var(--accent-soft); }
+  .compare-label {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.7rem;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: var(--ink-faint);
+    margin-bottom: 8px;
+    display: block;
+  }
+  .compare-col.after .compare-label { color: var(--accent-ink); }
+  .compare-col p { margin: 0; font-size: 0.92rem; color: var(--ink); }
+
+  /* screenshots — 只放實際存在的畫面，不要用來佔位 */
+  .screenshot-grid {
+    margin-top: 22px;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 20px;
+  }
+  .screenshot-card {
+    margin: 0;
+    background: var(--surface);
+    border: 1px solid var(--line-soft);
+    border-radius: 12px;
+    overflow: hidden;
+    box-shadow: var(--shadow);
+  }
+  .screenshot-card img {
+    display: block;
+    width: 100%;
+    height: auto;
+    max-height: 420px;
+    object-fit: contain;
+    background: #fff;
+    border-bottom: 1px solid var(--line-soft);
+  }
+  .screenshot-card figcaption {
+    padding: 14px 16px;
+    font-size: 0.86rem;
+    color: var(--ink-soft);
+  }
+  .screenshot-card figcaption strong { color: var(--ink); font-weight: 600; display: block; margin-bottom: 2px; }
+
+  .illus-pair {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+    gap: 18px;
+    margin-top: 16px;
+  }
+  .illus-figure {
+    background: var(--surface);
+    border: 1px solid var(--line-soft);
+    border-radius: 10px;
+    padding: 14px;
+    margin: 0;
+  }
+  .illus-figure img {
+    width: 100%;
+    height: auto;
+    border-radius: 6px;
+    border: 1px solid var(--line);
+    display: block;
+  }
+  .illus-figure figcaption {
+    margin-top: 10px;
+    font-size: 0.75rem;
+    color: var(--ink-faint);
+    font-family: 'JetBrains Mono', monospace;
+    text-transform: uppercase;
+    letter-spacing: 0.03em;
+  }
+
+  .stat-row { display:grid; grid-template-columns:repeat(auto-fit,minmax(130px,1fr)); gap:14px; margin-top:22px; }
+  .stat-box { background:var(--surface); border:1px solid var(--line-soft); border-radius:10px; padding:18px 16px; box-shadow:var(--shadow); }
+  .stat-box .num { font-family:'Fraunces',serif; font-size:2rem; color:var(--accent-ink); line-height:1.1; }
+  .stat-box .lbl { font-size:0.82rem; color:var(--ink-soft); margin-top:4px; }
+
+  /* 導言：場景或數字切入的短段落 */
+  .lede { margin-top: 24px; max-width: 62ch; }
+  .lede p { margin: 0; font-size: 1.1rem; color: var(--ink); }
+  .lede p + p { margin-top: 0.8em; font-size: 1rem; color: var(--ink-soft); }
+
+  /* 3 個重點 */
+  .keypoints {
+    margin-top: 26px;
+    max-width: 62ch;
+    background: var(--surface-raised);
+    border: 1px solid var(--accent-soft-line);
+    border-left: 4px solid var(--accent);
+    border-radius: 10px;
+    padding: 18px 22px;
+  }
+  .keypoints-label {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.72rem;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--accent-ink);
+    margin-bottom: 10px;
+  }
+  .keypoints ol { margin: 0; padding-left: 1.3em; display: flex; flex-direction: column; gap: 8px; }
+  .keypoints li { font-size: 0.98rem; }
+  .keypoints li::marker { color: var(--accent-ink); font-family: 'JetBrains Mono', monospace; }
+
+  .block-lead { max-width: 68ch; font-size: 1.04rem; margin: 0 0 16px; }
+  .section-label {
+    font-size: 0.78rem; letter-spacing: 0.06em; text-transform: uppercase;
+    color: var(--accent-ink); font-family: 'JetBrains Mono', monospace; margin: 30px 0 6px;
+  }
+  .decision .compare-box { margin-top: 12px; }
+  .decision .illus-pair { margin-top: 12px; }
+
+  /* 結尾回扣導言 */
+  .coda {
+    max-width: 62ch;
+    margin: 0 0 40px;
+    font-family: 'Fraunces', 'Noto Serif TC', serif;
+    font-size: 1.2rem;
+    line-height: 1.6;
+    color: var(--ink);
+    border-top: 1px solid var(--line);
+    padding-top: 28px;
+  }
+
+  @media (max-width: 600px) {
+    .shell { padding: 0 18px 72px; }
+    .topnav { padding: 22px 18px 0; }
+    .entry-header { padding: 40px 0 32px; }
+    .checklist-block { padding: 28px 22px; }
+    .compare-box { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+<div class="topnav">
+  <a href="index.html">← 案例集索引</a>
+  <span class="mono" style="font-size:0.78rem; color: var(--ink-faint);">案例 05</span>
+</div>
+<div class="shell">
+  <header class="entry-header">
+    <div class="eyebrow">案例 05</div>
+    <h1>15 年的體檢報告放在一起，才看得出單看一年看不出的問題</h1>
+    <div class="lede"><p>47 個 PDF，最早一份是 2011 年。有的是掃描件、有的加了密碼，檔名有「1000119」這種民國年碼，也有「掃描件-第3頁」。</p><p>每年體檢，大家通常只看當年那一份。單看一年還在範圍邊緣的數字，放上 15 年的時間軸，可能是一條一直往上的線，或每隔幾年就冒出來一次的紅字。</p></div>
+    <div class="meta-row"><span class="tag accent">成果類型：長期趨勢報告 + 2 個 Skill</span><span class="tag">2026.12</span></div>
+    <div class="for-who"><strong>適合誰看：</strong>手上有多年體檢報告，或其他跨年份、多來源文件，想看出長期變化的人。</div>
+    <div class="keypoints"><div class="keypoints-label">3 個重點</div><ol><li><strong>先改檔名</strong>再讀內容，資料夾一列出來就是時間軸</li><li><strong>跨年比對</strong>才看得到長期偏高、反覆出現的狀況</li><li>報告指方向，<strong>醫生做確認</strong>：抽血、看診後已開始用藥控制</li></ol></div>
+  </header>
+  <div class="layout">
+    <section class='block'><div class='block-head'><span class='block-num'>01</span><h2>一年看一份，看不出長期的變化</h2></div><p class='block-lead'>47 份檔案，橫跨 2011 到 2026 年，來自 6 類以上不同機構。</p><div class='prose'><ul><li>每年單獨看，落在範圍邊緣的數字很容易被<strong>放過</strong></li><li>檔名各家各樣，掃描版 PDF 用文字抽取只抽得出空白</li><li>同一個項目，不同年代的單位和標準範圍不一樣</li></ul></div></section><section class='block'><div class='block-head'><span class='block-num'>02</span><h2>先整理、再讀、最後才寫：順序對了，錯誤少一半</h2></div><p class='block-lead'>流程拆成 6 個階段：全景掃描 → 解密與統一命名 → 分流抽資料 → 統一資料結構 → 產出報告 → 校正。</p><div class='prose'><ul><li>純文字 PDF 直接抽；掃描版轉成圖片，交給 Claude 用看的</li><li>挖每份報告的「前次結果」欄位：等於多送一年資料</li><li>所有數字先放進<strong>同一張資料表</strong>，再從這張表產出報告</li></ul></div><div class='decisions'><div class='decisions-label'>關鍵決策點</div><div class='decision'><span class='idx'>1</span><div><h4>命名規則先定</h4><p>「年-月-日_類型_來源」，民國年抓到規律後一次換算。之後每一步都建立在這條時間軸上。</p><div class='compare-box'><div class='compare-col before'><span class='compare-label'>調整前</span><p>1000119.pdf、掃描件-第3頁.pdf、各機構自己的流水號</p></div><div class='compare-col after'><span class='compare-label'>調整後</span><p>2011-01-19_體檢_來源A.pdf：資料夾一列出來就是時間軸</p></div></div></div></div><div class='decision'><span class='idx'>2</span><div><h4>專看跨年的訊號</h4><p>標出長期偏高、跨年度反覆出現的項目，用紅黃綠燈放在第一頁，最後列成「該去做哪些檢查」。</p></div></div><div class='decision'><span class='idx'>3</span><div><h4>每個數字都要能指回原始檔案的某一頁</h4><p>AI 讀多了會「腦補」某年有某個狀況。被質疑時不辯解，回頭讀原檔核對。</p></div></div></div><div class='section-label'>踩過的坑</div><ul class='pitfall-list'><li><span class='mark'>A</span><span class='text'><strong>把「標準值上限」抓成「本次數值」。</strong> 欄位一多就容易抓錯欄。</span></li><li><span class='mark'>B</span><span class='text'><strong>民國年換算差一年。</strong> 先找出年碼規律，再一次統一換算。</span></li><li><span class='mark'>C</span><span class='text'><strong>只看最新年份，漏掉早年就出現的訊號。</strong> 這正是做 15 年版的原因。</span></li></ul><div class='section-label'>用到的工具</div><div class='tech-chips'><span class='tech-chip' tabindex='0' data-tip='把純文字 PDF 的內容直接抽出來'>pdftotext</span><span class='tech-chip' tabindex='0' data-tip='把掃描版 PDF 每頁轉成圖片'>pdftoppm</span><span class='tech-chip' tabindex='0' data-tip='Claude 直接看圖片讀出表格數字'>視覺辨識</span><span class='tech-chip' tabindex='0' data-tip='用程式產生 Word 報告，要改就改程式重跑'>docx-js</span></div></section><section class='block'><div class='block-head'><span class='block-num'>03</span><h2>報告抓到的問題，抽血和門診都確認了</h2></div><p class='block-lead'>比對 15 年後，抓出跨年度的問題和長期偏高的狀態；照建議抽血、看診，確認有問題，已開始用藥控制。</p><div class='results-grid'><button type='button' class='result-card result-card--clickable' data-modal='m-report' aria-haspopup='dialog'><span class='kicker'>個人報告 · 不公開<span class='peek'>點看說明 ↗</span></span><h4>15 年長期趨勢報告</h4><p>47 份檔案、70 張表，先做近 5 年版再擴成 15 年版</p></button><button type='button' class='result-card result-card--clickable' data-modal='m-integrator' aria-haspopup='dialog'><span class='kicker'>Skill<span class='peek'>點看說明 ↗</span></span><h4>multi-source-integrator</h4><p>多年份、多來源、格式不一的文件整合成趨勢報告</p></button><button type='button' class='result-card result-card--clickable' data-modal='m-reader' aria-haspopup='dialog'><span class='kicker'>Skill<span class='peek'>點看說明 ↗</span></span><h4>visual-pdf-reader</h4><p>文字抽不出來的掃描版 PDF，轉成圖片讓 Claude 看</p></button></div></section><section class='block'><div class='block-head'><span class='block-num'>04</span><h2>任何跨年份的文件，都能這樣整理</h2></div><div class='future-grid'><div class='future-col'><h3>本專案精進</h3><div class='prose'><ul><li>新檔案丟進資料夾就自動更新</li><li>把趨勢表改成圖表</li></ul></div></div><div class='future-col'><h3>延伸應用</h3><div class='prose'><ul><li>多年份稅單與財務紀錄、標案文件庫</li><li>孩子的成長檔案</li></ul></div></div></div></section>
+    <p class="coda">47 個檔案現在是一條 15 年的時間軸。一年一年看都還過得去的數字，連起來之後，換來一次抽血、一次門診，和一個已經在控制的問題。</p>
+    <section class="block checklist-block">
+      <h2>如果你也想試試看</h2>
+      <ul class="checklist"><li>先把所有檔案改成「年-月-日_類型_來源」</li><li>文字抽不出來的 PDF，轉成圖片讓 Claude 看</li><li>報告標出的問題，帶去給醫生確認，不要自己下結論</li></ul>
+    </section>
+  </div>
+</div>
+<footer>
+  <span>Leo 的 AI 協作案例集</span>
+  <span class="mono">案例 05 / 2026</span>
+</footer>
+<div class='modal-backdrop' id='m-report' hidden><div class='modal' role='dialog' aria-modal='true' aria-labelledby='m-report-title'><button type='button' class='modal-close' aria-label='關閉'>×</button><span class='kicker'>個人報告</span><h3 id='m-report-title'>15 年長期趨勢報告</h3><p class='modal-lead'>報告是個人健康資料，不公開；這裡只說明結構。</p><div class='modal-section'><h5>運作邏輯</h5><ul class='modal-steps'><li><span class='step-num'>1</span><span><strong>執行摘要</strong> — 一頁紅黃綠燈</span></li><li><span class='step-num'>2</span><span><strong>長期趨勢</strong> — 同一項目跨 15 年的變化</span></li><li><span class='step-num'>3</span><span><strong>近年細節</strong> — 最近幾年的完整數據</span></li><li><span class='step-num'>4</span><span><strong>行動計畫</strong> — 建議去做哪些檢查</span></li></ul></div><div class='modal-note'>新報告進來時，用同一套流程更新。</div></div></div><div class='modal-backdrop' id='m-integrator' hidden><div class='modal' role='dialog' aria-modal='true' aria-labelledby='m-integrator-title'><button type='button' class='modal-close' aria-label='關閉'>×</button><span class='kicker'>Skill</span><h3 id='m-integrator-title'>multi-source-integrator</h3><p class='modal-lead'>把多年份、多來源、格式不一致的文件，整合成一份結構化的長期趨勢報告。</p><div class='modal-section'><h5>運作邏輯</h5><ul class='modal-steps'><li><span class='step-num'>1</span><span><strong>整理</strong> — 解密、分類、統一命名</span></li><li><span class='step-num'>2</span><span><strong>抽數據</strong> — 純文字直抽，掃描版交給 visual-pdf-reader</span></li><li><span class='step-num'>3</span><span><strong>統一結構</strong> — 所有數字進同一張表</span></li><li><span class='step-num'>4</span><span><strong>產出</strong> — 用程式產生 Word，再轉 PDF</span></li></ul></div><div class='modal-note'>也適用：多年份稅單、標案文件庫、會議紀錄。</div></div></div><div class='modal-backdrop' id='m-reader' hidden><div class='modal' role='dialog' aria-modal='true' aria-labelledby='m-reader-title'><button type='button' class='modal-close' aria-label='關閉'>×</button><span class='kicker'>Skill</span><h3 id='m-reader-title'>visual-pdf-reader</h3><p class='modal-lead'>PDF 的文字被畫成圖片時，不裝 OCR，直接讓 Claude 用看的。</p><div class='modal-section'><h5>運作邏輯</h5><ul class='modal-steps'><li><span class='step-num'>1</span><span><strong>判斷</strong> — 文字抽出空白或亂碼，就是掃描版</span></li><li><span class='step-num'>2</span><span><strong>轉圖</strong> — 每頁轉成圖片</span></li><li><span class='step-num'>3</span><span><strong>讀圖</strong> — Claude 逐頁讀，數字附頁碼</span></li></ul></div><div class='modal-note'>從這個案例拆出來的獨立 skill，老舊公文、發票也用得到。</div></div></div>
+<script>
+(function () {
+  var lastTrigger = null;
+  function open(bd, trig) {
+    lastTrigger = trig; bd.hidden = false;
+    requestAnimationFrame(function () { bd.classList.add('is-open'); });
+    bd.querySelector('.modal-close').focus();
+  }
+  function close(bd) {
+    bd.classList.remove('is-open');
+    setTimeout(function () { bd.hidden = true; }, 180);
+    if (lastTrigger) lastTrigger.focus();
+  }
+  document.querySelectorAll('[data-modal]').forEach(function (t) {
+    t.addEventListener('click', function () { open(document.getElementById(t.dataset.modal), t); });
+  });
+  document.querySelectorAll('.modal-backdrop').forEach(function (bd) {
+    bd.querySelector('.modal-close').addEventListener('click', function () { close(bd); });
+    bd.addEventListener('click', function (e) { if (e.target === bd) close(bd); });
+  });
+  document.addEventListener('keydown', function (e) {
+    if (e.key !== 'Escape') return;
+    document.querySelectorAll('.modal-backdrop.is-open').forEach(close);
+  });
+})();
+</script>
+</body>
+</html>

@@ -58,3 +58,4 @@ repo：lihuanyueh/aboutme（GitHub Pages，main 分支）
 | --- | --- |
 | 2026-12-18 | 加入 CLAUDE.md 與每月自動備份 |
 | 2026-12-18 | 4 篇案例依新版 project-case-study 改寫（導言、3 個重點、觀點句小標、1,200 字內），case-03、04 改用統一版型 |
+| 2026-12-18 | 新增案例 05、06、07（總覽＋07-1～07-4）、08；圖表以 SVG 放在 assets/images |
