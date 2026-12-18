@@ -1,0 +1,44 @@
+# 每月自動備份：把網站檔案和完整 git 歷史打包成一個 GitHub Release
+# 也可以在 GitHub 的 Actions 頁面手動按 "Run workflow" 立即備份
+name: Monthly backup
+
+on:
+  schedule:
+    - cron: "17 18 28 * *"   # 每月 28 日 UTC 18:17（台灣時間 29 日凌晨 2:17）
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  backup:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Build backup files
+        run: |
+          STAMP=$(date -u +%Y-%m-%d)
+          echo "STAMP=$STAMP" >> "$GITHUB_ENV"
+          zip -qr "site-$STAMP.zip" . -x '.git/*'
+          git bundle create "history-$STAMP.bundle" --all
+
+      - name: Create release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "backup-$STAMP" "site-$STAMP.zip" "history-$STAMP.bundle" \
+            --title "Backup $STAMP" \
+            --notes "自動備份：site 為網站檔案，bundle 為完整 git 歷史（git clone history-$STAMP.bundle 即可還原）"
+
+      - name: Keep only the latest 12 backups
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release list --limit 100 --json tagName,createdAt \
+            --jq '[.[] | select(.tagName | startswith("backup-"))] | sort_by(.createdAt) | reverse | .[12:] | .[].tagName' \
+          | while read -r tag; do
+              gh release delete "$tag" --yes --cleanup-tag
+            done
