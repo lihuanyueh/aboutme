@@ -3,7 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>AI協作案例產生器</title>
+<title>打造能自我複製的案例產生器｜Leo 的 AI 協作案例集</title>
+<meta name="description" content="把整理 AI 協作案例的方法，打包成一個每次都能套用的 skill。">
 <style>
   @import url('https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600&family=Work+Sans:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap');
 
@@ -654,253 +655,218 @@
     gap: 10px;
   }
 
+  /* transcript result annotation — 用來標「這句prompt送出後，結果從什麼變成什麼」 */
+  .transcript .result {
+    margin-top: 2px;
+    font-size: 0.88rem;
+    color: var(--accent-ink);
+    display: flex;
+    gap: 6px;
+  }
+  .transcript .result::before { content: "→"; flex-shrink: 0; }
+
+  /* before / after compare — 用在有明確前後差異的關鍵決策點 */
+  .compare-box {
+    margin-top: 16px;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1px;
+    background: var(--line);
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    overflow: hidden;
+  }
+  .compare-col {
+    background: var(--surface);
+    padding: 16px 18px;
+  }
+  .compare-col.after { background: var(--accent-soft); }
+  .compare-label {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.7rem;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: var(--ink-faint);
+    margin-bottom: 8px;
+    display: block;
+  }
+  .compare-col.after .compare-label { color: var(--accent-ink); }
+  .compare-col p { margin: 0; font-size: 0.92rem; color: var(--ink); }
+
+  /* screenshots — 只放實際存在的畫面，不要用來佔位 */
+  .screenshot-grid {
+    margin-top: 22px;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 20px;
+  }
+  .screenshot-card {
+    margin: 0;
+    background: var(--surface);
+    border: 1px solid var(--line-soft);
+    border-radius: 12px;
+    overflow: hidden;
+    box-shadow: var(--shadow);
+  }
+  .screenshot-card img {
+    display: block;
+    width: 100%;
+    height: auto;
+    max-height: 420px;
+    object-fit: contain;
+    background: #fff;
+    border-bottom: 1px solid var(--line-soft);
+  }
+  .screenshot-card figcaption {
+    padding: 14px 16px;
+    font-size: 0.86rem;
+    color: var(--ink-soft);
+  }
+  .screenshot-card figcaption strong { color: var(--ink); font-weight: 600; display: block; margin-bottom: 2px; }
+
+  .illus-pair {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+    gap: 18px;
+    margin-top: 16px;
+  }
+  .illus-figure {
+    background: var(--surface);
+    border: 1px solid var(--line-soft);
+    border-radius: 10px;
+    padding: 14px;
+    margin: 0;
+  }
+  .illus-figure img {
+    width: 100%;
+    height: auto;
+    border-radius: 6px;
+    border: 1px solid var(--line);
+    display: block;
+  }
+  .illus-figure figcaption {
+    margin-top: 10px;
+    font-size: 0.75rem;
+    color: var(--ink-faint);
+    font-family: 'JetBrains Mono', monospace;
+    text-transform: uppercase;
+    letter-spacing: 0.03em;
+  }
+
+  .stat-row { display:grid; grid-template-columns:repeat(auto-fit,minmax(130px,1fr)); gap:14px; margin-top:22px; }
+  .stat-box { background:var(--surface); border:1px solid var(--line-soft); border-radius:10px; padding:18px 16px; box-shadow:var(--shadow); }
+  .stat-box .num { font-family:'Fraunces',serif; font-size:2rem; color:var(--accent-ink); line-height:1.1; }
+  .stat-box .lbl { font-size:0.82rem; color:var(--ink-soft); margin-top:4px; }
+
+  /* 導言：場景或數字切入的短段落 */
+  .lede { margin-top: 24px; max-width: 62ch; }
+  .lede p { margin: 0; font-size: 1.1rem; color: var(--ink); }
+  .lede p + p { margin-top: 0.8em; font-size: 1rem; color: var(--ink-soft); }
+
+  /* 3 個重點 */
+  .keypoints {
+    margin-top: 26px;
+    max-width: 62ch;
+    background: var(--surface-raised);
+    border: 1px solid var(--accent-soft-line);
+    border-left: 4px solid var(--accent);
+    border-radius: 10px;
+    padding: 18px 22px;
+  }
+  .keypoints-label {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.72rem;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--accent-ink);
+    margin-bottom: 10px;
+  }
+  .keypoints ol { margin: 0; padding-left: 1.3em; display: flex; flex-direction: column; gap: 8px; }
+  .keypoints li { font-size: 0.98rem; }
+  .keypoints li::marker { color: var(--accent-ink); font-family: 'JetBrains Mono', monospace; }
+
+  .block-lead { max-width: 68ch; font-size: 1.04rem; margin: 0 0 16px; }
+  .section-label {
+    font-size: 0.78rem; letter-spacing: 0.06em; text-transform: uppercase;
+    color: var(--accent-ink); font-family: 'JetBrains Mono', monospace; margin: 30px 0 6px;
+  }
+  .decision .compare-box { margin-top: 12px; }
+  .decision .illus-pair { margin-top: 12px; }
+
+  /* 結尾回扣導言 */
+  .coda {
+    max-width: 62ch;
+    margin: 0 0 40px;
+    font-family: 'Fraunces', 'Noto Serif TC', serif;
+    font-size: 1.2rem;
+    line-height: 1.6;
+    color: var(--ink);
+    border-top: 1px solid var(--line);
+    padding-top: 28px;
+  }
+
   @media (max-width: 600px) {
     .shell { padding: 0 18px 72px; }
     .topnav { padding: 22px 18px 0; }
     .entry-header { padding: 40px 0 32px; }
     .checklist-block { padding: 28px 22px; }
+    .compare-box { grid-template-columns: 1fr; }
   }
 </style>
 </head>
 <body>
-
-
 <div class="topnav">
   <a href="index.html">← 案例集索引</a>
   <span class="mono" style="font-size:0.78rem; color: var(--ink-faint);">案例 01</span>
 </div>
-
 <div class="shell">
   <header class="entry-header">
+    <div class="eyebrow">案例 01</div>
     <h1>打造能自我複製的案例產生器</h1>
-    <p class="tldr">這篇案例，紀錄的是「怎麼把一段Claude協作整理成案例分享」這件事本身——用打造這套機制的過程，示範它產出的成果長什麼樣子。</p>
-
-    <div class="meta-row">
-      <span class="tag accent">成果類型：Skill + 網頁</span>
-      <span class="tag">2026.08.20 – 08.21</span>
-    </div>
-
-    <div class="for-who"><strong>適合誰看：</strong>想把自己與 AI 協作的經驗整理成可分享案例的人，或是想知道「一次性的討論」怎麼收斂成「可重複使用的 skill」的人。</div>
+    <div class="lede"><p>每次想把一段 Claude 協作寫成分享，Leo 都卡在同一個問題：這次用什麼架構寫？跟上一篇的調性對得起來嗎？</p><p>缺的不是內容，而是一套每次都能套用、換一個對話也帶得走的整理方法。想分享 AI 經驗的人，多半先卡在這裡。</p></div>
+    <div class="meta-row"><span class="tag accent">成果類型：Skill + 網頁</span><span class="tag">2026.08.20 – 08.21</span></div>
+    <div class="for-who"><strong>適合誰看：</strong>想把自己和 AI 協作的經驗，整理成可分享案例的人。</div>
+    <div class="keypoints"><div class="keypoints-label">3 個重點</div><ol><li>先請 Claude <strong>評估架構</strong>，再要成果，方法比較快定下來</li><li>把一次性的整理打包成 <strong>skill</strong>，換任何對話都能套用</li><li>先寫<strong>內容稿</strong>，再決定做成網頁還是 PPT</li></ol></div>
   </header>
-
   <div class="layout">
-
-    <section class="block">
-      <div class="block-head">
-        <span class="block-num">01</span>
-        <h2>痛點說明</h2>
-      </div>
-      <div class="prose">
-        <ul>
-          <li>累積了一段時間的 Claude 協作專案後，很自然會想把這些經驗整理出來分享，但每次要動筆時都卡在同一個問題：這次要用什麼架構寫？上次寫的和這次寫的調性一不一致？</li>
-          <li>寫完之後，又要用什麼格式交出去，才不會變成一份沒人想點開的檔案。</li>
-          <li>換句話說，缺的不是內容，是一套固定下來、每次都能直接套用的整理方法——而且這套方法要能離開這個對話框，帶到任何一次新的協作裡繼續用。</li>
-        </ul>
-      </div>
-    </section>
-
-    <section class="block">
-      <div class="block-head">
-        <span class="block-num">02</span>
-        <h2>逐步研討</h2>
-      </div>
-
-      <div class="subgroup">
-        <h3>prompt 設計邏輯</h3>
-        <div class="prose">
-          <ul>
-            <li>第一個 prompt 沒有直接要成果，而是先丟出自己想的四段式架構，請對方評估合不合理、哪裡該修正。</li>
-            <li>用討論代替下指令，讓方法論先站穩，再進入產出階段。</li>
-          </ul>
-        </div>
-        <div class="transcript">
-          <div class="line">
-            <span class="who">Leo</span>
-            <span class="quote">「這個架構好嗎？可以怎麼修正？」</span>
-          </div>
-          <div class="line">
-            <span class="who">Claude</span>
-            <span class="quote">指出這其實接近 STAR 框架的變形，並具體建議把「逐步研討」拆小標題、標出關鍵決策點</span>
-          </div>
-        </div>
-      </div>
-
-      <div class="subgroup">
-        <h3>疊代修正過程</h3>
-        <div class="prose">
-          <ul>
-            <li>架構確認後，逐步加條件：成果的型態要涵蓋 app、輸出優先用 PPT。</li>
-            <li>接著要求把整套邏輯變成一個能帶著走的 skill，而不是這個對話框專屬的一次性整理。</li>
-            <li>skill 寫出來、打包送出之後，才回頭討論「PPT 適不適合放上網分享」，發現不適合，於是重新設計了輸出格式的決策邏輯。</li>
-          </ul>
-        </div>
-      </div>
-
-      <div class="subgroup">
-        <h3>踩過的坑</h3>
-        <ul class="pitfall-list">
-          <li><span class="mark">!</span><span class="text"><strong>格式先射箭再畫靶：</strong>一開始把 PPT 當成唯一輸出格式寫進 skill，後來才發現「上網分享」和「面對面簡報」根本是兩種不同的需求，PPT 只適合後者。</span></li>
-          <li><span class="mark">!</span><span class="text"><strong>差點把轉檔想得太簡單：</strong>原本以為「先做網頁、之後要 PPT 再轉」是單純的格式轉換，細想才發現網頁到 PPT 是收斂、PPT 到網頁卻常常要重寫，兩個方向的成本並不對稱。</span></li>
-        </ul>
-      </div>
-
-      <div class="subgroup">
-        <h3>用到的技術／skill</h3>
-        <div class="tech-chips">
-          <span class="tech-chip" tabindex="0" data-tip="撰寫、驗證並打包成 .skill 檔案的工具">skill-creator</span>
-          <span class="tech-chip" tabindex="0" data-tip="規劃簡報版面與渲染邏輯時參考的 skill">pptx skill</span>
-          <span class="tech-chip" tabindex="0" data-tip="把網頁發布成有獨立網址、可分享的頁面">Artifact 發布</span>
-          <span class="tech-chip" tabindex="0" data-tip="動手做設計前，先讀過一遍的視覺規範指南">artifact-design</span>
-          <span class="tech-chip" tabindex="0" data-tip="把 .skill 檔案直接送進對話框，供你下載安裝">SendUserFile</span>
-        </div>
-      </div>
-
-      <div class="decisions">
-        <div class="decisions-label">關鍵決策點</div>
-        <div class="decision">
-          <span class="idx">1</span>
-          <div><h4>從一次性整理，升級成可攜帶 skill</h4><p>要求「套用到其他對話框」，把整理邏輯變成任何協作結束後都能觸發的固定流程，而不是每次重新想一遍。</p></div>
-        </div>
-        <div class="decision">
-          <span class="idx">2</span>
-          <div><h4>加入「先評估是否已收斂」的檢查</h4><p>協作型對話常常還沒有明確結論，skill 被設計成先反問使用者這是不是最終成果，避免硬寫出空洞的案例。</p></div>
-        </div>
-        <div class="decision">
-          <span class="idx">3</span>
-          <div><h4>從「PPT 優先」改成「內容源＋雙渲染」</h4><p>不預先綁死輸出格式，改成先固定一份結構化內容稿，再依情境決定渲染成網頁還是簡報。</p></div>
-        </div>
-      </div>
-    </section>
-
-    <section class="block">
-      <div class="block-head">
-        <span class="block-num">03</span>
-        <h2>成果展示</h2>
-      </div>
-      <div class="prose">
-        <p>目前完成的成果有兩個部分，你現在看到的這頁，就是其中一部分實際運作起來的樣子：</p>
-      </div>
-      <div class="results-grid">
-        <button type="button" class="result-card result-card--clickable" id="skill-card-trigger" aria-haspopup="dialog">
-          <span class="kicker">Skill<span class="peek">點看說明 ↗</span></span>
-          <h4>project-case-study.skill</h4>
-          <p>可安裝到任何對話框的可攜帶 skill，會先評估對話是否已收斂，再依痛點／逐步研討／成果展示／未來方向的架構整理內容。</p>
-        </button>
-        <div class="result-card">
-          <span class="kicker">網頁（本頁）</span>
-          <h4>案例集的第一篇示範</h4>
-          <p>用打造這個 skill 的過程本身當作第一個案例，示範同一套架構渲染成網頁之後的樣子——也就是你正在讀的這篇。</p>
-        </div>
-      </div>
-    </section>
-
-    <section class="block">
-      <div class="block-head">
-        <span class="block-num">04</span>
-        <h2>未來方向</h2>
-      </div>
-      <div class="future-grid">
-        <div class="future-col">
-          <h3>本專案精進</h3>
-          <div class="prose">
-            <ul>
-              <li>把產出步驟改成先寫一份結構化內容稿，再依需求各自渲染成網頁或 PPT。</li>
-              <li>把「是否已收斂」的提問方式再打磨得更自然，不要問起來像在填表單。</li>
-            </ul>
-          </div>
-        </div>
-        <div class="future-col">
-          <h3>延伸應用</h3>
-          <div class="prose">
-            <ul>
-              <li>這套「痛點→逐步研討→成果展示→未來方向」的骨架不限於 AI 協作案例，任何有「起因、過程、結果、展望」的知識工作復盤都能套用。</li>
-              <li>候選場景：讀書會心得、產品開發回顧、個人學習歷程整理。</li>
-            </ul>
-          </div>
-        </div>
-      </div>
-    </section>
-
+    <section class="block"><div class="block-head"><span class="block-num">01</span><h2>缺的不是內容，是一套帶得走的方法</h2></div><p class="block-lead">每寫一篇都要重新想架構，寫完還要煩惱用什麼格式交出去。</p><div class="prose"><ul><li>每篇架構不同，<strong>調性</strong>對不起來</li><li>整理方法只存在單一對話，換一個對話就要重來</li><li>不確定成品該做成網頁，還是做成 PPT</li></ul></div></section><section class="block"><div class="block-head"><span class="block-num">02</span><h2>先討論架構，再要成果</h2></div><p class="block-lead">第一個 prompt 沒有要成品，而是把自己想的四段式架構丟給 Claude 評估。</p><div class="transcript"><div class="line"><span class="who">Leo</span><span class="quote">「這個架構好嗎？可以怎麼修正？」</span></div><div class="line"><span class="who">Claude</span><span class="quote">指出這接近 STAR 框架的變形，建議把過程拆出小標，並標出關鍵決策點</span></div><div class="result">四段架構保留，「過程」底下多了 prompt、疊代、踩坑、工具四個小標，和一組關鍵決策點</div></div><div class="decisions"><div class="decisions-label">關鍵決策點</div><div class="decision"><span class="idx">1</span><div><h4>從一次性整理，升級成 skill</h4><p>要求「套用到其他對話」，整理方法從此變成固定流程。</p><div class="compare-box"><div class="compare-col before"><span class="compare-label">調整前</span><p>整理邏輯只存在這一個對話，換對話就要重想架構。</p></div><div class="compare-col after"><span class="compare-label">調整後</span><p>打包成 <span class="mono">.skill</span>，任何對話說出觸發語就能套用。</p></div></div></div></div><div class="decision"><span class="idx">2</span><div><h4>動筆前先問：這段對話收斂了嗎？</h4><p>很多協作還在討論階段，硬寫只會得到一篇沒有成果可放的空洞案例。</p></div></div><div class="decision"><span class="idx">3</span><div><h4>從「PPT 優先」改成「內容稿＋兩種輸出」</h4><p>原本只寫 PPT，後來發現上網分享和面對面簡報是兩種需求，改成先寫內容稿再選格式。</p></div></div></div><div class="section-label">用到的工具</div><div class="tech-chips"><span class="tech-chip" tabindex="0" data-tip="撰寫、驗證並打包 .skill 檔的工具">skill-creator</span><span class="tech-chip" tabindex="0" data-tip="規劃簡報版面時參考的 skill">pptx skill</span><span class="tech-chip" tabindex="0" data-tip="把網頁發布成可分享連結">Artifact</span></div></section><section class="block"><div class="block-head"><span class="block-num">03</span><h2>你正在讀的這頁，就是成果之一</h2></div><p class="block-lead">成果有兩個：一個 skill，加上用它整理出來的這一頁。</p><div class="results-grid"><button type="button" class="result-card result-card--clickable" data-modal="m-skill" aria-haspopup="dialog"><span class="kicker">Skill<span class="peek">點看說明 ↗</span></span><h4>project-case-study.skill</h4><p>先確認對話是否收斂，再照四段式架構整理成案例。</p></button><div class="result-card"><span class="kicker">網頁（本頁）</span><h4>案例集第一篇</h4><p>用打造 skill 的過程當第一個案例，示範成品的樣子。</p></div></div></section><section class="block"><div class="block-head"><span class="block-num">04</span><h2>同一副骨架，也能用在讀書會和產品回顧</h2></div><p class="block-lead">四段式架構不只適用 AI 協作，任何有起因、過程、結果的復盤都能套。</p><div class="future-grid"><div class="future-col"><h3>本專案精進</h3><div class="prose"><ul><li>「是否已收斂」的提問再問得自然一點</li><li>把多篇案例重複出現的坑，抽成共用 skill</li></ul></div></div><div class="future-col"><h3>延伸應用</h3><div class="prose"><ul><li>讀書會心得、產品開發回顧</li><li>個人學習歷程整理</li></ul></div></div></div></section>
+    <p class="coda">現在要寫新案例，不用再想架構。觸發 skill，它會先問「這是最終成果了嗎？」，再照同一副骨架往下寫。</p>
     <section class="block checklist-block">
       <h2>如果你也想試試看</h2>
-      <p class="sub">把自己的協作經驗整理成案例之前，可以先檢查這幾件事：</p>
-      <ul class="checklist">
-        <li>先確認這段協作是不是已經有明確結果，而不是還在討論中</li>
-        <li>用四段式骨架寫一版草稿：痛點／逐步研討／成果展示／未來方向</li>
-        <li>從過程裡挑出 2－3 個真正的關鍵決策點，不要照單全收所有細節</li>
-        <li>決定這份案例主要是要上網分享，還是要面對面簡報，再決定輸出格式</li>
-      </ul>
+      <ul class="checklist"><li>先確認這段協作已經有明確結果，不是還在討論</li><li>用四段式架構寫草稿，只挑 2 到 3 個關鍵決策點</li><li>想清楚是要上網分享，還是面對面簡報，再選格式</li></ul>
     </section>
-
   </div>
 </div>
-
 <footer>
   <span>Leo 的 AI 協作案例集</span>
   <span class="mono">案例 01 / 2026</span>
 </footer>
-
-<div class="modal-backdrop" id="skill-modal-backdrop" hidden>
-  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="modal-title">
-    <button type="button" class="modal-close" id="modal-close-btn" aria-label="關閉">×</button>
-    <span class="kicker">Skill 說明</span>
-    <h3 id="modal-title">project-case-study.skill</h3>
-    <p class="modal-lead">把一段 Claude 協作 session 整理成結構化專案案例分享的 skill，可安裝後套用到任何對話框。</p>
-
-    <div class="modal-section">
-      <h5>觸發時機</h5>
-      <div class="trigger-tags">
-        <span>幫我整理這個專案的經驗分享</span>
-        <span>把這個對話整理成案例分享</span>
-        <span>做這個專案的 case study</span>
-        <span>幫我做專案復盤</span>
-      </div>
-    </div>
-
-    <div class="modal-section">
-      <h5>運作邏輯</h5>
-      <ul class="modal-steps">
-        <li><span class="step-num">0</span><span><strong>先評估對話是否已收斂</strong> — 反問這是最終成果，還是需要先整合成結論或 skill</span></li>
-        <li><span class="step-num">1</span><span><strong>從對話萃取素材</strong> — 痛點、prompt 演進、踩過的坑、用到的技術、成果型態</span></li>
-        <li><span class="step-num">2</span><span><strong>套進四段式架構</strong> — 痛點說明／逐步研討／成果展示／未來方向</span></li>
-        <li><span class="step-num">3</span><span><strong>渲染成品</strong> — 依情境輸出網頁或 PPT</span></li>
-      </ul>
-    </div>
-
-    <div class="modal-note">這個 .skill 檔案是透過對話直接安裝到 Claude 帳號使用，不是一個可公開瀏覽的網址，所以這裡用說明取代下載連結。</div>
-  </div>
-</div>
-
+<div class="modal-backdrop" id="m-skill" hidden><div class="modal" role="dialog" aria-modal="true" aria-labelledby="m-skill-title"><button type="button" class="modal-close" aria-label="關閉">×</button><span class="kicker">Skill 說明</span><h3 id="m-skill-title">project-case-study.skill</h3><p class="modal-lead">把一段 Claude 協作整理成案例分享的 skill，安裝後任何對話都能用。</p><div class="modal-section"><h5>觸發時機</h5><div class="trigger-tags"><span>幫我整理這個專案的經驗分享</span><span>把這個對話整理成案例</span><span>幫我做專案復盤</span></div></div><div class="modal-section"><h5>運作邏輯</h5><ul class="modal-steps"><li><span class="step-num">0</span><span><strong>確認是否收斂</strong> — 先問這是不是最終成果</span></li><li><span class="step-num">1</span><span><strong>萃取素材</strong> — 痛點、prompt 原文、踩過的坑、成果</span></li><li><span class="step-num">2</span><span><strong>寫內容稿</strong> — 四段式架構，3 分鐘讀完</span></li><li><span class="step-num">3</span><span><strong>選擇輸出</strong> — 網頁或 PPT</span></li></ul></div><div class="modal-note">.skill 檔是透過對話安裝到 Claude 帳號使用，沒有公開網址，所以這裡用說明代替連結。</div></div></div>
 <script>
-  (function () {
-    var trigger = document.getElementById('skill-card-trigger');
-    var backdrop = document.getElementById('skill-modal-backdrop');
-    var closeBtn = document.getElementById('modal-close-btn');
-    if (!trigger || !backdrop || !closeBtn) return;
-
-    function openModal() {
-      backdrop.hidden = false;
-      requestAnimationFrame(function () { backdrop.classList.add('is-open'); });
-      closeBtn.focus();
-      document.addEventListener('keydown', onKeydown);
-    }
-    function closeModal() {
-      backdrop.classList.remove('is-open');
-      document.removeEventListener('keydown', onKeydown);
-      window.setTimeout(function () { backdrop.hidden = true; }, 180);
-      trigger.focus();
-    }
-    function onKeydown(e) {
-      if (e.key === 'Escape') closeModal();
-    }
-
-    trigger.addEventListener('click', openModal);
-    closeBtn.addEventListener('click', closeModal);
-    backdrop.addEventListener('click', function (e) {
-      if (e.target === backdrop) closeModal();
-    });
-  })();
+(function () {
+  var lastTrigger = null;
+  function open(bd, trig) {
+    lastTrigger = trig; bd.hidden = false;
+    requestAnimationFrame(function () { bd.classList.add('is-open'); });
+    bd.querySelector('.modal-close').focus();
+  }
+  function close(bd) {
+    bd.classList.remove('is-open');
+    setTimeout(function () { bd.hidden = true; }, 180);
+    if (lastTrigger) lastTrigger.focus();
+  }
+  document.querySelectorAll('[data-modal]').forEach(function (t) {
+    t.addEventListener('click', function () { open(document.getElementById(t.dataset.modal), t); });
+  });
+  document.querySelectorAll('.modal-backdrop').forEach(function (bd) {
+    bd.querySelector('.modal-close').addEventListener('click', function () { close(bd); });
+    bd.addEventListener('click', function (e) { if (e.target === bd) close(bd); });
+  });
+  document.addEventListener('keydown', function (e) {
+    if (e.key !== 'Escape') return;
+    document.querySelectorAll('.modal-backdrop.is-open').forEach(close);
+  });
+})();
 </script>
-
 </body>
 </html>

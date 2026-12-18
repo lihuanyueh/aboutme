@@ -3,7 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>從手動截圖到自動化月報</title>
+<title>從手動截圖到自動化月報｜Leo 的 AI 協作案例集</title>
+<meta name="description" content="把工程顧問案的每月進度報告，從手動截圖、人工比對公文，變成可重複的工作流。">
 <style>
   @import url('https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600&family=Work+Sans:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap');
 
@@ -301,7 +302,7 @@
     left: 50%;
     transform: translateX(-50%) translateY(4px);
     width: max-content;
-    max-width: 240px;
+    max-width: 220px;
     background: var(--ink);
     color: var(--bg);
     font-family: 'Work Sans', sans-serif;
@@ -654,6 +655,74 @@
     gap: 10px;
   }
 
+  /* transcript result annotation — 用來標「這句prompt送出後，結果從什麼變成什麼」 */
+  .transcript .result {
+    margin-top: 2px;
+    font-size: 0.88rem;
+    color: var(--accent-ink);
+    display: flex;
+    gap: 6px;
+  }
+  .transcript .result::before { content: "→"; flex-shrink: 0; }
+
+  /* before / after compare — 用在有明確前後差異的關鍵決策點 */
+  .compare-box {
+    margin-top: 16px;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1px;
+    background: var(--line);
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    overflow: hidden;
+  }
+  .compare-col {
+    background: var(--surface);
+    padding: 16px 18px;
+  }
+  .compare-col.after { background: var(--accent-soft); }
+  .compare-label {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.7rem;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: var(--ink-faint);
+    margin-bottom: 8px;
+    display: block;
+  }
+  .compare-col.after .compare-label { color: var(--accent-ink); }
+  .compare-col p { margin: 0; font-size: 0.92rem; color: var(--ink); }
+
+  /* screenshots — 只放實際存在的畫面，不要用來佔位 */
+  .screenshot-grid {
+    margin-top: 22px;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 20px;
+  }
+  .screenshot-card {
+    margin: 0;
+    background: var(--surface);
+    border: 1px solid var(--line-soft);
+    border-radius: 12px;
+    overflow: hidden;
+    box-shadow: var(--shadow);
+  }
+  .screenshot-card img {
+    display: block;
+    width: 100%;
+    height: auto;
+    max-height: 420px;
+    object-fit: contain;
+    background: #fff;
+    border-bottom: 1px solid var(--line-soft);
+  }
+  .screenshot-card figcaption {
+    padding: 14px 16px;
+    font-size: 0.86rem;
+    color: var(--ink-soft);
+  }
+  .screenshot-card figcaption strong { color: var(--ink); font-weight: 600; display: block; margin-bottom: 2px; }
 
   .illus-pair {
     display: grid;
@@ -683,452 +752,121 @@
     text-transform: uppercase;
     letter-spacing: 0.03em;
   }
-  .update-item {
-    margin-top: 30px;
-    padding-top: 26px;
-    border-top: 1px dashed var(--line);
-  }
-  .update-item:first-child { margin-top: 0; padding-top: 0; border-top: none; }
-  .update-item h4 {
-    font-size: 1rem;
-    font-weight: 600;
-    margin: 0 0 8px;
-    color: var(--ink);
-    font-family: 'Work Sans', sans-serif;
-    display: flex;
-    align-items: center;
-    gap: 8px;
-  }
-  .update-item h4 .tag-mini {
-    font-family: 'JetBrains Mono', monospace;
-    font-size: 0.68rem;
-    padding: 3px 9px;
-    border-radius: 100px;
-    background: var(--accent-soft);
+
+  .stat-row { display:grid; grid-template-columns:repeat(auto-fit,minmax(130px,1fr)); gap:14px; margin-top:22px; }
+  .stat-box { background:var(--surface); border:1px solid var(--line-soft); border-radius:10px; padding:18px 16px; box-shadow:var(--shadow); }
+  .stat-box .num { font-family:'Fraunces',serif; font-size:2rem; color:var(--accent-ink); line-height:1.1; }
+  .stat-box .lbl { font-size:0.82rem; color:var(--ink-soft); margin-top:4px; }
+
+  /* 導言：場景或數字切入的短段落 */
+  .lede { margin-top: 24px; max-width: 62ch; }
+  .lede p { margin: 0; font-size: 1.1rem; color: var(--ink); }
+  .lede p + p { margin-top: 0.8em; font-size: 1rem; color: var(--ink-soft); }
+
+  /* 3 個重點 */
+  .keypoints {
+    margin-top: 26px;
+    max-width: 62ch;
+    background: var(--surface-raised);
     border: 1px solid var(--accent-soft-line);
-    color: var(--accent-ink);
-    font-weight: 500;
-  }
-  .update-item .prose { font-size: 0.95rem; }
-  .mini-table {
-    width: 100%;
-    border-collapse: collapse;
-    margin-top: 14px;
-    font-size: 0.82rem;
-  }
-  .mini-table th, .mini-table td {
-    border: 1px solid var(--line);
-    padding: 8px 10px;
-    text-align: left;
-    vertical-align: top;
-  }
-  .mini-table th {
-    background: var(--accent-soft);
-    color: var(--accent-ink);
-    font-weight: 600;
-    font-size: 0.75rem;
-  }
-  .mini-table tr.flag td { background: #fdf6e8; }
-  .fake-note {
-    font-size: 0.78rem;
-    color: var(--ink-faint);
-    margin-top: 10px;
-  }
-  .highlight-bar {
-    margin-top: 18px;
-    padding: 16px 20px;
+    border-left: 4px solid var(--accent);
     border-radius: 10px;
-    background: var(--accent-soft);
-    border: 1px solid var(--accent-soft-line);
-    color: var(--accent-ink);
-    font-size: 0.92rem;
+    padding: 18px 22px;
   }
-  .highlight-bar strong { font-weight: 600; }
+  .keypoints-label {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.72rem;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--accent-ink);
+    margin-bottom: 10px;
+  }
+  .keypoints ol { margin: 0; padding-left: 1.3em; display: flex; flex-direction: column; gap: 8px; }
+  .keypoints li { font-size: 0.98rem; }
+  .keypoints li::marker { color: var(--accent-ink); font-family: 'JetBrains Mono', monospace; }
+
+  .block-lead { max-width: 68ch; font-size: 1.04rem; margin: 0 0 16px; }
+  .section-label {
+    font-size: 0.78rem; letter-spacing: 0.06em; text-transform: uppercase;
+    color: var(--accent-ink); font-family: 'JetBrains Mono', monospace; margin: 30px 0 6px;
+  }
+  .decision .compare-box { margin-top: 12px; }
+  .decision .illus-pair { margin-top: 12px; }
+
+  /* 結尾回扣導言 */
+  .coda {
+    max-width: 62ch;
+    margin: 0 0 40px;
+    font-family: 'Fraunces', 'Noto Serif TC', serif;
+    font-size: 1.2rem;
+    line-height: 1.6;
+    color: var(--ink);
+    border-top: 1px solid var(--line);
+    padding-top: 28px;
+  }
 
   @media (max-width: 600px) {
     .shell { padding: 0 18px 72px; }
     .topnav { padding: 22px 18px 0; }
     .entry-header { padding: 40px 0 32px; }
     .checklist-block { padding: 28px 22px; }
+    .compare-box { grid-template-columns: 1fr; }
   }
 </style>
-
+</head>
 <body>
 <div class="topnav">
   <a href="index.html">← 案例集索引</a>
   <span class="mono" style="font-size:0.78rem; color: var(--ink-faint);">案例 02</span>
 </div>
-
 <div class="shell">
   <header class="entry-header">
+    <div class="eyebrow">案例 02</div>
     <h1>從手動截圖到自動化月報</h1>
-    <p class="tldr">跟 Claude 一起把工程顧問案的每月進度報告，從「每月手動截圖＋人工比對公文」磨成一套可重複、可驗證的工作流，最後收斂成一個能套用到其他專案的 skill。</p>
-
-    <div class="meta-row">
-      <span class="tag accent">成果類型：自動化工作流 + Skill</span>
-      <span class="tag">2026.07 – 08</span>
-    </div>
-
-    <div class="for-who"><strong>適合誰看：</strong>常態要交付政府標案／顧問案月報的人；或想了解怎麼跟 Claude 協作，把一次性任務磨成可重複流程的人。</div>
+    <div class="lede"><p>每個月，同一份工程顧問案月報要交兩個檔案：一份 Word、一份 Excel。甘特圖還得手動截圖，再貼進報告。</p><p>格式固定、內容每月不同，是工程顧問業最常見的重工：很難交給別人，只靠範本也解決不了。</p></div>
+    <div class="meta-row"><span class="tag accent">成果類型：工作流 + Skill</span><span class="tag">2026.07 – 08</span></div>
+    <div class="for-who"><strong>適合誰看：</strong>常態要交政府標案或顧問案月報的人。</div>
+    <div class="keypoints"><div class="keypoints-label">3 個重點</div><ol><li>先問「需要給你什麼資料」，讓 Claude <strong>先讀懂範本</strong></li><li>把截圖改成<strong>原生表格</strong>，進度才能自動更新</li><li>交付前跑 <strong>schema 驗證</strong>，抓出肉眼看不到的錯</li></ol></div>
   </header>
-
   <div class="layout">
-
-    <section class="block">
-      <div class="block-head">
-        <span class="block-num">01</span>
-        <h2>痛點說明</h2>
-      </div>
-      <div class="prose">
-        <ul>
-          <li>原本每月要準備兩份檔案：Word 工作月報＋Excel 工作期程表，兩邊還要手動對齊進度。</li>
-          <li>工作期程表（甘特圖）是每個月手動截一次 Excel 畫面貼進報告裡——排程一動就要重截一次。</li>
-          <li>來往公文要跟簽核系統匯出的紀錄手動核對，格式不完全一致，容易重複列或漏列。</li>
-          <li>進度表、人力時數表、往來公文、當月／次月工作說明——格式固定，但每月的實際內容要重新盤點。</li>
-          <li>每個月都在做「跟上個月很像、但不能直接複製」的重工，很難交給別人代勞，也很難靠純模板解決。</li>
-        </ul>
-      </div>
-    </section>
-
-    <section class="block">
-      <div class="block-head">
-        <span class="block-num">02</span>
-        <h2>逐步研討</h2>
-      </div>
-
-      <div class="subgroup">
-        <h3>prompt 設計邏輯</h3>
-        <div class="prose">
-          <ul>
-            <li>第一句 prompt 只問了「需要給你什麼資料才能建立這個工作流」，不是直接要 Claude 產出報告。</li>
-            <li>Claude 在回答之前，先讀懂既有 Word 報告和 Excel 期程表的實際結構，確認章節、表格分別對應什麼內容，而不是憑經驗猜。</li>
-            <li>把每月要處理的內容拆成三種分開談：原則不變的樣板、可以從資料算出來的內容、只有人才知道的敘述。</li>
-          </ul>
-        </div>
-        <div class="transcript">
-          <div class="line">
-            <span class="who">Leo</span>
-            <span class="quote">「我要每月定期產出如資料夾中的報告，期程表的內容要自動更新至最新月份，我需要給你什麼資料來建立這個工作流？」</span>
-          </div>
-          <div class="line">
-            <span class="who">Claude</span>
-            <span class="quote">先讀完兩份範本檔案，拆解出每月會變／不會變的部分，再回頭列出需要的資料清單</span>
-          </div>
-        </div>
-      </div>
-
-      <div class="subgroup">
-        <h3>五大區塊，各自怎麼更新</h3>
-        <div class="prose">
-          <p>月報裡有五個每月都要更新的區塊，更新邏輯各不相同——甘特圖是純資料運算，公文是比對現有紀錄，敘述性內容則要參考上一份報告的寫法：</p>
-        </div>
-
-        <div class="update-item">
-          <h4>甘特圖（表一）<span class="tag-mini">資料運算</span></h4>
-          <div class="prose">
-            <p>AI 自動把預定進度更新到最新月份；實際進度預設等於預定進度，除非使用者另外回報差異。</p>
-          </div>
-          <div class="illus-pair">
-            <figure class="illus-figure">
-              <img src="../assets/images/case-02-gantt-before.jpg" alt="原始的工作執行進度表，只有預定進度一列">
-              <figcaption>原始資料 · 只有預定進度</figcaption>
-            </figure>
-            <figure class="illus-figure">
-              <img src="../assets/images/case-02-gantt-after.jpg" alt="更新後的工作執行進度表，同時顯示預定與實際進度">
-              <figcaption>最終結果 · 預定／實際雙色並列</figcaption>
-            </figure>
-          </div>
-          <p class="fake-note">圖中的圳名已用「○○」替換，實際客戶／機關資訊不對外公開。</p>
-        </div>
-
-        <div class="update-item">
-          <h4>當月工作說明＋次月預定工作<span class="tag-mini">承接上月＋比對甘特圖</span></h4>
-          <div class="prose">
-            <ul>
-              <li><strong>當月工作：</strong>先複製上一份報告「次月預定工作」的內容，再對照甘特圖，檢查本月是否有新啟動的工作項目要補上。</li>
-              <li><strong>次月工作：</strong>依甘特圖裡「次月」對應的工作項目自動填入。</li>
-            </ul>
-          </div>
-          <div class="illus-pair">
-            <figure class="illus-figure" style="max-width:360px;">
-              <img src="../assets/images/case-02-narrative.jpg" alt="當月工作執行說明與次月預定工作的文字內容">
-              <figcaption>最終結果 · 當月／次月工作說明</figcaption>
-            </figure>
-          </div>
-        </div>
-
-        <div class="update-item">
-          <h4>工作人力（表二）<span class="tag-mini">依當月工作估算</span></h4>
-          <div class="prose">
-            <p>依當月實際執行的工作項目，對照人力組織的分組與職級去估算工時。姓名部分已在圖中遮蔽。</p>
-          </div>
-          <div class="illus-pair">
-            <figure class="illus-figure">
-              <img src="../assets/images/case-02-manpower.jpg" alt="工作人力及時數表，姓名欄位已遮蔽">
-              <figcaption>最終結果 · 人力時數（姓名已遮蔽）</figcaption>
-            </figure>
-          </div>
-        </div>
-
-        <div class="update-item">
-          <h4>來往公文（表三）<span class="tag-mini">CSV 比對＋校對</span></h4>
-          <div class="prose">
-            <p>使用者提供簽核系統匯出的 CSV，AI 自動辨識欄位、比對既有清單、填入並校對，避免重複列或漏列。下面是示意用的假資料，不是真實公文內容：</p>
-          </div>
-          <table class="mini-table">
-            <thead>
-              <tr><th>序號</th><th>發文日期</th><th>發文單位</th><th>發文字號</th><th>主旨</th></tr>
-            </thead>
-            <tbody>
-              <tr><td>12</td><td>115/6/10</td><td>○○機關</td><td>○字第00123號</td><td>檢送「○○計畫」115年5月工作月報，請查照。</td></tr>
-              <tr class="flag"><td>13</td><td>115/6/12</td><td>○○機關</td><td>（未提供）</td><td>同意本處於○○地設置臨時監測井案，請查照。</td></tr>
-              <tr><td>14</td><td>115/6/15</td><td>○○公司</td><td>○字第00456號</td><td>檢送「○○計畫」保險單正本，請查照。</td></tr>
-            </tbody>
-          </table>
-          <p class="fake-note">第 13 筆刻意示範沒有文號的情況：這種公文 AI 會依日期與主旨內容自行假設比對邏輯，但不會悄悄套用——而是明確標註「這是我的假設」，請使用者確認後再收進清單。</p>
-        </div>
-
-        <div class="prose" style="margin-top:26px;">
-          <p style="font-size:0.88rem; color:var(--ink-faint);">圖一（計畫組織）是報告裡固定不變的部分，這次沒有調整，直接沿用範本，所以不放在這裡的更新邏輯中。</p>
-        </div>
-      </div>
-
-      <div class="subgroup">
-        <h3>疊代修正過程</h3>
-        <div class="prose">
-          <ul>
-            <li>第一輪試跑：進度表只顯示了「預定進度」，沒有同時顯示「實際進度」。</li>
-            <li>第二輪：使用者回報「圖一（組織圖）壞掉了」——但在 Claude 這邊的預覽工具打開明明正常。</li>
-            <li>第三輪：使用者手動調整過表格格式後，Claude 整份重新產生蓋掉了調整；公文去重邏輯沒比對日期，誤刪了一筆真實紀錄。</li>
-          </ul>
-        </div>
-      </div>
-
-      <div class="subgroup">
-        <h3>踩過的坑</h3>
-        <ul class="pitfall-list">
-          <li><span class="mark">!</span><span class="text"><strong>肉眼看不出來的結構性錯誤：</strong>圖片壞掉的根因不是圖片本身，是自己寫的表格 XML 元素寫入順序不符合 Word 規範，Word 開啟時「修復」，把圖片修掉了。解法不是小心一點，而是每次交付前都跑一次正式的 schema 驗證工具。</span></li>
-          <li><span class="mark">!</span><span class="text"><strong>去重邏輯只比對文字，沒比對日期：</strong>同一份公文可能在系統上出現兩個不同簽核時間，只比對字號跟主旨文字，會誤刪掉真實存在的紀錄。</span></li>
-          <li><span class="mark">!</span><span class="text"><strong>整份重新產生，蓋掉了使用者的手動調整：</strong>使用者在 Word 裡調整過表格格式後，若整份文件重新產生，會把調整蓋掉——改成只讀取並編輯需要異動的段落／表格，其餘完全不碰。</span></li>
-        </ul>
-      </div>
-
-      <div class="subgroup">
-        <h3>用到的技術／skill／工具</h3>
-        <div class="tech-chips">
-          <span class="tech-chip" tabindex="0" data-tip="讀寫既有 Word／Excel 檔案的段落與表格結構">python-docx／openpyxl</span>
-          <span class="tech-chip" tabindex="0" data-tip="轉成 PDF 再截圖，做最後的視覺驗證">LibreOffice headless＋截圖</span>
-          <span class="tech-chip" tabindex="0" data-tip="比對「範本原有問題」跟「自己新增的問題」，交付前的硬性關卡">OOXML schema 驗證工具</span>
-          <span class="tech-chip" tabindex="0" data-tip="處理表格 XML 元素排序，後來包進了 skill 裡的共用腳本">自製表格排版 helper</span>
-          <span class="tech-chip" tabindex="0" data-tip="產出、驗證、渲染 Word 文件的標準流程">Claude docx skill</span>
-          <span class="tech-chip" tabindex="0" data-tip="把整套經驗封裝成可攜式、可安裝的 skill">Claude skill-creator</span>
-        </div>
-      </div>
-
-      <div class="decisions">
-        <div class="decisions-label">關鍵決策點</div>
-        <div class="decision">
-          <span class="idx">1</span>
-          <div><h4>把截圖改成原生表格＋色塊</h4><p>沒有這一步，自動化根本無從談起——貼圖沒辦法被程式更新，只能每月手動重截。改成表格之後，資料才能直接從 Excel 算出來、動態上色。</p></div>
-        </div>
-        <div class="decision">
-          <span class="idx">2</span>
-          <div><h4>導入 XML schema 驗證，作為交付前的硬性關卡</h4><p>圖片壞掉的根因是表格 XML 元素寫入順序不合規範，肉眼完全看不出來。解法是每次交付前都跑一次正式驗證工具，把「看起來沒問題」升級成「有工具把關」。</p></div>
-        </div>
-        <div class="decision">
-          <span class="idx">3</span>
-          <div><h4>去重邏輯從「文字相同」改成「文字＋日期都對得上」</h4><p>同一份公文可能在系統上出現兩個不同簽核時間，只看文字內容會誤刪真實存在的紀錄。</p></div>
-        </div>
-        <div class="decision">
-          <span class="idx">4</span>
-          <div><h4>資料不全時，先假設再請人驗證，而不是悄悄猜</h4><p>遇到沒有文號可比對的公文，AI 會依日期、主旨內容自己假設比對邏輯，但不會直接套用——而是明確標註「這是我的假設」，交給使用者確認，把最終判斷權留給人。</p></div>
-        </div>
-      </div>
-    </section>
-
-    <section class="block">
-      <div class="block-head">
-        <span class="block-num">03</span>
-        <h2>成果展示</h2>
-      </div>
-      <div class="prose">
-        <p>這次協作的三個成果，都是透過對話直接遞送的檔案，沒有公開網址——點卡片可以看更完整的說明。</p>
-      </div>
-      <div class="highlight-bar">
-        <strong>最直接的改變：</strong>原本每月要交付 Word 報告＋Excel 期程表兩份檔案；系統建好之後，期程表已經原生內嵌在 Word 報告的表格裡，現在只要維護、交付一份 Word 報告就好，不用再另外產出一份 Excel 檔案。
-      </div>
-      <div class="results-grid">
-        <button type="button" class="result-card result-card--clickable" id="report-card-trigger" aria-haspopup="dialog">
-          <span class="kicker">月度交付物<span class="peek">點看說明 ↗</span></span>
-          <h4>工作月報.docx（期程表已內嵌）</h4>
-          <p>現在每月只要交付一份 Word 報告，期程表原生內嵌其中，不用再另外產出一份 Excel 檔案。</p>
-        </button>
-        <button type="button" class="result-card result-card--clickable" id="flow-card-trigger" aria-haspopup="dialog">
-          <span class="kicker">流程文件<span class="peek">點看說明 ↗</span></span>
-          <h4>工作月報自動化流程.md</h4>
-          <p>整理「每月要給什麼、會拿到什麼、要檢查什麼」的 checklist，讓下個月能直接照著做。</p>
-        </button>
-        <button type="button" class="result-card result-card--clickable" id="skill-card-trigger" aria-haspopup="dialog">
-          <span class="kicker">Skill<span class="peek">點看說明 ↗</span></span>
-          <h4>monthly-progress-report.skill</h4>
-          <p>把這次踩過的坑封裝成通用版本，換一個專案也能直接套用，不用從零開始。</p>
-        </button>
-      </div>
-    </section>
-
-    <section class="block">
-      <div class="block-head">
-        <span class="block-num">04</span>
-        <h2>未來方向</h2>
-      </div>
-      <div class="future-grid">
-        <div class="future-col">
-          <h3>本專案精進</h3>
-          <div class="prose">
-            <ul>
-              <li>「本月完成項目」可以做成更結構化的輸入介面，減少來回確認。</li>
-              <li>目前公文清單是由行政同仁協助手動匯出 CSV，如果能直接串接公司的 ERP 系統，這一步就可以再更自動化。</li>
-              <li>累積更多個月之後，可以回頭把估算邏輯（如人力時數）校準得更準。</li>
-            </ul>
-          </div>
-        </div>
-        <div class="future-col">
-          <h3>延伸應用</h3>
-          <div class="prose">
-            <ul>
-              <li>任何「Word 報告＋Excel 排程表＋往來文件記錄」三件套的定期報告都適用。</li>
-              <li>例如：工程履約報告、政府標案進度報告、內部專案週報。</li>
-              <li>skill 已經封裝成通用版本，換專案時不用從零開始。</li>
-            </ul>
-          </div>
-        </div>
-      </div>
-    </section>
-
+    <section class="block"><div class="block-head"><span class="block-num">01</span><h2>格式固定、內容每月不同，最難自動化</h2></div><p class="block-lead">每月兩份檔案，還要手動對齊進度。</p><div class="prose"><ul><li>甘特圖<strong>每月手動截圖</strong>，排程一動就要重截</li><li>公文要對照簽核系統紀錄，容易重複或漏列</li><li>人力時數和工作說明，每月都要重新盤點</li></ul></div></section><section class="block"><div class="block-head"><span class="block-num">02</span><h2>先讓 Claude 讀懂範本，再談自動化</h2></div><p class="block-lead">第一句 prompt 沒有要報告，而是先問需要準備什麼。</p><div class="transcript"><div class="line"><span class="who">Leo</span><span class="quote">「我需要給你什麼資料來建立這個工作流？」</span></div><div class="line"><span class="who">Claude</span><span class="quote">先讀完 Word 和 Excel 範本，拆出每月會變、不會變的部分，再列資料清單</span></div><div class="result">每月內容拆成三類：不變的樣板、能從資料算出的內容、只有人知道的敘述</div></div><div class="decisions"><div class="decisions-label">關鍵決策點</div><div class="decision"><span class="idx">1</span><div><h4>把截圖改成原生表格＋色塊</h4><p>貼圖沒辦法用程式更新。改成表格後，進度直接從 Excel 算出、自動上色。</p><div class="illus-pair"><figure class="illus-figure"><img src="../assets/images/case-02-gantt-before.jpg" alt="原始的工作執行進度表，只有預定進度一列"><figcaption>調整前 · 只有預定進度</figcaption></figure><figure class="illus-figure"><img src="../assets/images/case-02-gantt-after.jpg" alt="更新後的工作執行進度表，同時顯示預定與實際進度"><figcaption>調整後 · 預定／實際並列（圳名已遮蔽）</figcaption></figure></div></div></div><div class="decision"><span class="idx">2</span><div><h4>交付前跑 schema 驗證</h4><p>組織圖在 Word 裡被「修復」掉，根因是表格 XML 順序錯誤，肉眼看不出來。</p></div></div><div class="decision"><span class="idx">3</span><div><h4>公文比對加上日期，缺資料先標「我的假設」</h4><p>只比文字會誤刪真實紀錄；沒有文號的公文，標註假設後交給人確認。</p></div></div></div><div class="section-label">用到的工具</div><div class="tech-chips"><span class="tech-chip" tabindex="0" data-tip="讀寫 Word 報告的段落與表格">python-docx</span><span class="tech-chip" tabindex="0" data-tip="讀取 Excel 期程表">openpyxl</span><span class="tech-chip" tabindex="0" data-tip="把報告轉成圖片，檢查版面">LibreOffice</span><span class="tech-chip" tabindex="0" data-tip="確認 Word 檔符合格式規範">OOXML 驗證</span><span class="tech-chip" tabindex="0" data-tip="把流程打包成 skill">skill-creator</span></div></section><section class="block"><div class="block-head"><span class="block-num">03</span><h2>從兩份檔案變成一份</h2></div><p class="block-lead">期程表已經內嵌在 Word 報告裡，每月只交一份檔案。</p><div class="results-grid"><button type="button" class="result-card result-card--clickable" data-modal="m-report" aria-haspopup="dialog"><span class="kicker">月度交付物<span class="peek">點看說明 ↗</span></span><h4>工作月報.docx</h4><p>期程表內嵌其中，不用再另交 Excel。</p></button><button type="button" class="result-card result-card--clickable" data-modal="m-flow" aria-haspopup="dialog"><span class="kicker">流程文件<span class="peek">點看說明 ↗</span></span><h4>自動化流程.md</h4><p>每月要給什麼、要檢查什麼的清單。</p></button><button type="button" class="result-card result-card--clickable" data-modal="m-skill" aria-haspopup="dialog"><span class="kicker">Skill<span class="peek">點看說明 ↗</span></span><h4>monthly-progress-report</h4><p>換一個專案也能直接套用。</p></button></div><div class="screenshot-grid"><figure class="screenshot-card"><img src="../assets/images/case-02-narrative.jpg" alt="當月工作執行說明與次月預定工作的文字內容"><figcaption><strong>當月／次月工作說明</strong>承接上月內容，再對照甘特圖補上新項目</figcaption></figure><figure class="screenshot-card"><img src="../assets/images/case-02-manpower.jpg" alt="工作人力及時數表，姓名欄位已遮蔽"><figcaption><strong>人力時數表</strong>依當月工作估算（姓名已遮蔽）</figcaption></figure></div></section><section class="block"><div class="block-head"><span class="block-num">04</span><h2>「Word 報告＋Excel 排程＋往來文件」都能照做</h2></div><p class="block-lead">這套流程不綁特定專案，已經收斂成通用的 skill。</p><div class="future-grid"><div class="future-col"><h3>本專案精進</h3><div class="prose"><ul><li>公文清單直接串接公司 ERP，省掉手動匯出</li><li>累積幾個月資料後，校準人力時數的估算</li></ul></div></div><div class="future-col"><h3>延伸應用</h3><div class="prose"><ul><li>工程履約報告、標案進度報告</li><li>內部專案週報</li></ul></div></div></div></section>
+    <p class="coda">現在每個月只交一份 Word。甘特圖不用再截圖，排程改了，表格會跟著變。</p>
     <section class="block checklist-block">
       <h2>如果你也想試試看</h2>
-      <p class="sub">把自己的定期報告交給 Claude 自動化之前，可以先檢查這幾件事：</p>
-      <ul class="checklist">
-        <li>先讓 Claude 讀你現有範本的實際結構，不要自己假設它長什麼樣</li>
-        <li>把「每月會變」跟「原則不變」的部分講清楚，分開處理</li>
-        <li>第一次先試跑一次，讓格式、邏輯上的問題先浮現出來</li>
-        <li>敘述性內容（本月實際做了什麼）一定要親自告訴 Claude，不要讓它用預設值去猜</li>
-        <li>覺得這套流程以後還會用到其他專案，就讓 Claude 幫你收斂成一個 skill</li>
-      </ul>
+      <ul class="checklist"><li>先讓 Claude 讀你範本的實際結構，不要自己假設</li><li>把「每月會變」和「原則不變」的部分分開講</li><li>當月實際做了什麼，親自告訴 Claude，不要讓它猜</li></ul>
     </section>
-
   </div>
 </div>
-
 <footer>
   <span>Leo 的 AI 協作案例集</span>
   <span class="mono">案例 02 / 2026</span>
 </footer>
-
-<div class="modal-backdrop" id="report-modal-backdrop" hidden>
-  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="report-modal-title">
-    <button type="button" class="modal-close" data-close aria-label="關閉">×</button>
-    <span class="kicker">月度交付物說明</span>
-    <h3 id="report-modal-title">工作月報.docx（期程表已內嵌）</h3>
-    <p class="modal-lead">工程顧問案專屬的月度交付物（機關與標案全名不對外公開），本篇案例示範的是 115 年 7 月版本。系統建好之後，期程表已經內嵌在報告的表格裡，不用再另外交付一份 Excel 檔案。</p>
-    <div class="modal-section">
-      <h5>運作邏輯</h5>
-      <ul class="modal-steps">
-        <li><span class="step-num">1</span><span><strong>讀取上月範本結構</strong> — 不假設格式，實際解析段落與表格對應關係</span></li>
-        <li><span class="step-num">2</span><span><strong>依甘特圖資料建立色塊表格</strong> — 用原生 Word 表格取代貼圖截圖，期程表不再需要獨立產出</span></li>
-        <li><span class="step-num">3</span><span><strong>比對簽核系統匯出的公文清單</strong> — 文字＋日期都對得上才算重複</span></li>
-        <li><span class="step-num">4</span><span><strong>跑 OOXML schema 驗證</strong> — 確認在真正的 Word 裡也能正常開啟</span></li>
-      </ul>
-    </div>
-    <div class="modal-note">這份檔案是這個工程顧問案專屬的交付物，透過對話直接產出給使用者，不是公開網址，這裡用說明取代連結。</div>
-  </div>
-</div>
-
-<div class="modal-backdrop" id="flow-modal-backdrop" hidden>
-  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="flow-modal-title">
-    <button type="button" class="modal-close" data-close aria-label="關閉">×</button>
-    <span class="kicker">流程文件說明</span>
-    <h3 id="flow-modal-title">工作月報自動化流程.md</h3>
-    <p class="modal-lead">記錄這套機制怎麼建立起來、每月要給什麼、Claude 會拿到什麼、使用者要檢查什麼的參考文件。</p>
-    <div class="modal-section">
-      <h5>涵蓋內容</h5>
-      <ul class="modal-steps">
-        <li><span class="step-num">1</span><span><strong>建立過程回顧</strong> — 這套自動化是怎麼一步步磨出來的，踩過哪些坑</span></li>
-        <li><span class="step-num">2</span><span><strong>每月輸入清單</strong> — 本月完成項目／人力時數／來往公文／異常狀況</li>
-        <li><span class="step-num">3</span><span><strong>每月產出清單</strong> — 更新後的期程表、工作月報、假設/估算摘要</span></li>
-        <li><span class="step-num">4</span><span><strong>使用者檢查重點</strong> — 把review範圍從「重讀整份文件」縮小到「檢查幾個關鍵點」</span></li>
-      </ul>
-    </div>
-    <div class="modal-note">跟月度交付物一樣，是透過對話直接遞送的檔案，不是公開網址。</div>
-  </div>
-</div>
-
-<div class="modal-backdrop" id="skill-modal-backdrop" hidden>
-  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="skill-modal-title">
-    <button type="button" class="modal-close" data-close aria-label="關閉">×</button>
-    <span class="kicker">Skill 說明</span>
-    <h3 id="skill-modal-title">monthly-progress-report.skill</h3>
-    <p class="modal-lead">把這次月報自動化踩過的坑封裝成通用版本，可安裝後套用到其他有「Word報告＋Excel排程表＋往來文件」的定期報告專案。</p>
-    <div class="modal-section">
-      <h5>觸發時機</h5>
-      <div class="trigger-tags">
-        <span>幫我做月報</span>
-        <span>更新期程表</span>
-        <span>比對來往公文</span>
-        <span>把截圖表格改成原生表格</span>
-      </div>
-    </div>
-    <div class="modal-section">
-      <h5>運作邏輯</h5>
-      <ul class="modal-steps">
-        <li><span class="step-num">1</span><span><strong>先讀懂範本結構</strong> — 不假設跟其他專案一樣，實際解析檔案</span></li>
-        <li><span class="step-num">2</span><span><strong>建原生表格並驗證 schema</strong> — 內建 OOXML 元素排序 helper 腳本</span></li>
-        <li><span class="step-num">3</span><span><strong>公文去重比對日期＋文字</strong> — 避免誤刪同號不同簽核時間的紀錄</span></li>
-        <li><span class="step-num">4</span><span><strong>保留使用者手動調整過的格式</strong> — 只編輯需要異動的段落，其餘不動</span></li>
-      </ul>
-    </div>
-    <div class="modal-note">這個 .skill 檔案是透過對話直接安裝到 Claude 帳號使用，不是一個可公開瀏覽的網址，所以這裡用說明取代下載連結。</div>
-  </div>
-</div>
-
+<div class="modal-backdrop" id="m-report" hidden><div class="modal" role="dialog" aria-modal="true" aria-labelledby="m-report-title"><button type="button" class="modal-close" aria-label="關閉">×</button><span class="kicker">月度交付物</span><h3 id="m-report-title">工作月報.docx</h3><p class="modal-lead">工程顧問案的月報（機關與標案名稱不公開），期程表已內嵌在報告表格裡。</p><div class="modal-section"><h5>運作邏輯</h5><ul class="modal-steps"><li><span class="step-num">1</span><span><strong>讀取上月範本</strong> — 實際解析段落與表格</span></li><li><span class="step-num">2</span><span><strong>建立色塊表格</strong> — 用原生表格取代截圖</span></li><li><span class="step-num">3</span><span><strong>比對公文清單</strong> — 文字和日期都對得上才算重複</span></li><li><span class="step-num">4</span><span><strong>跑 schema 驗證</strong> — 確認在 Word 裡能正常開啟</span></li></ul></div><div class="modal-note">這是專案專屬的交付物，沒有公開網址。</div></div></div><div class="modal-backdrop" id="m-flow" hidden><div class="modal" role="dialog" aria-modal="true" aria-labelledby="m-flow-title"><button type="button" class="modal-close" aria-label="關閉">×</button><span class="kicker">流程文件</span><h3 id="m-flow-title">工作月報自動化流程.md</h3><p class="modal-lead">讓下個月能直接照著做的參考文件。</p><div class="modal-section"><h5>涵蓋內容</h5><ul class="modal-steps"><li><span class="step-num">1</span><span><strong>每月輸入</strong> — 完成項目、人力時數、公文 CSV</span></li><li><span class="step-num">2</span><span><strong>每月產出</strong> — 更新後的期程表與月報</span></li><li><span class="step-num">3</span><span><strong>檢查重點</strong> — 只看幾個關鍵點，不用重讀整份</span></li></ul></div><div class="modal-note">透過對話遞送的檔案，沒有公開網址。</div></div></div><div class="modal-backdrop" id="m-skill" hidden><div class="modal" role="dialog" aria-modal="true" aria-labelledby="m-skill-title"><button type="button" class="modal-close" aria-label="關閉">×</button><span class="kicker">Skill 說明</span><h3 id="m-skill-title">monthly-progress-report.skill</h3><p class="modal-lead">把這次踩過的坑封裝成通用版本，適用其他定期報告。</p><div class="modal-section"><h5>觸發時機</h5><div class="trigger-tags"><span>幫我做月報</span><span>更新期程表</span><span>比對來往公文</span></div></div><div class="modal-section"><h5>運作邏輯</h5><ul class="modal-steps"><li><span class="step-num">1</span><span><strong>先讀懂範本</strong> — 不假設跟其他專案一樣</span></li><li><span class="step-num">2</span><span><strong>建原生表格並驗證</strong> — 內建 XML 排序與驗證</span></li><li><span class="step-num">3</span><span><strong>只改需要異動的段落</strong> — 保留使用者手動調整過的格式</span></li></ul></div><div class="modal-note">.skill 檔是透過對話安裝使用，沒有公開網址。</div></div></div>
 <script>
-  (function () {
-    var modals = [
-      { trigger: 'report-card-trigger', backdrop: 'report-modal-backdrop' },
-      { trigger: 'flow-card-trigger', backdrop: 'flow-modal-backdrop' },
-      { trigger: 'skill-card-trigger', backdrop: 'skill-modal-backdrop' }
-    ];
-
-    modals.forEach(function (cfg) {
-      var trigger = document.getElementById(cfg.trigger);
-      var backdrop = document.getElementById(cfg.backdrop);
-      if (!trigger || !backdrop) return;
-      var closeBtn = backdrop.querySelector('[data-close]');
-
-      function onKeydown(e) {
-        if (e.key === 'Escape') closeModal();
-      }
-      function openModal() {
-        backdrop.hidden = false;
-        requestAnimationFrame(function () { backdrop.classList.add('is-open'); });
-        if (closeBtn) closeBtn.focus();
-        document.addEventListener('keydown', onKeydown);
-      }
-      function closeModal() {
-        backdrop.classList.remove('is-open');
-        document.removeEventListener('keydown', onKeydown);
-        window.setTimeout(function () { backdrop.hidden = true; }, 180);
-        trigger.focus();
-      }
-
-      trigger.addEventListener('click', openModal);
-      if (closeBtn) closeBtn.addEventListener('click', closeModal);
-      backdrop.addEventListener('click', function (e) {
-        if (e.target === backdrop) closeModal();
-      });
-    });
-  })();
+(function () {
+  var lastTrigger = null;
+  function open(bd, trig) {
+    lastTrigger = trig; bd.hidden = false;
+    requestAnimationFrame(function () { bd.classList.add('is-open'); });
+    bd.querySelector('.modal-close').focus();
+  }
+  function close(bd) {
+    bd.classList.remove('is-open');
+    setTimeout(function () { bd.hidden = true; }, 180);
+    if (lastTrigger) lastTrigger.focus();
+  }
+  document.querySelectorAll('[data-modal]').forEach(function (t) {
+    t.addEventListener('click', function () { open(document.getElementById(t.dataset.modal), t); });
+  });
+  document.querySelectorAll('.modal-backdrop').forEach(function (bd) {
+    bd.querySelector('.modal-close').addEventListener('click', function () { close(bd); });
+    bd.addEventListener('click', function (e) { if (e.target === bd) close(bd); });
+  });
+  document.addEventListener('keydown', function (e) {
+    if (e.key !== 'Escape') return;
+    document.querySelectorAll('.modal-backdrop.is-open').forEach(close);
+  });
+})();
 </script>
-
 </body>
 </html>

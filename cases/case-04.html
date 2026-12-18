@@ -1,9 +1,10 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="zh-Hant">
 <head>
-<meta charset="UTF-8">
+<meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Leo 個人藏書資料庫升級計畫 — AI 協作案例</title>
+<title>個人藏書資料庫升級計畫｜Leo 的 AI 協作案例集</title>
+<meta name="description" content="把 266 本書從 Excel 表格，變成可互動的視覺化圖譜，並同步到 Obsidian。">
 <style>
   @import url('https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600&family=Work+Sans:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap');
 
@@ -22,6 +23,8 @@
     --accent-soft-line: #e2c67f;
     --shadow: 0 1px 2px rgba(43,33,23,0.05), 0 8px 24px rgba(43,33,23,0.07);
   }
+
+  /* 固定使用淺底深字，不隨系統深色模式切換 */
 
   * { box-sizing: border-box; }
 
@@ -42,7 +45,9 @@
     margin: 0;
   }
 
-  .mono { font-family: 'JetBrains Mono', ui-monospace, monospace; }
+  .mono {
+    font-family: 'JetBrains Mono', ui-monospace, monospace;
+  }
 
   a { color: var(--accent-ink); }
 
@@ -52,7 +57,7 @@
     padding: 0 28px 96px;
   }
 
-  /* top nav */
+  /* ---- top nav ---- */
   .topnav {
     display: flex;
     align-items: center;
@@ -72,7 +77,7 @@
   }
   .topnav a:hover { color: var(--accent-ink); }
 
-  /* header */
+  /* ---- header ---- */
   .entry-header {
     padding: 56px 0 44px;
     border-bottom: 1px solid var(--line);
@@ -126,6 +131,7 @@
     background: var(--accent-soft);
     color: var(--accent-ink);
   }
+
   .for-who {
     margin-top: 26px;
     padding: 16px 20px;
@@ -138,9 +144,15 @@
   }
   .for-who strong { color: var(--ink); font-weight: 600; }
 
-  /* layout */
-  .layout { display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; }
+  /* ---- article layout ---- */
+  .layout {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 8px;
+  }
+
   section.block { margin-bottom: 64px; }
+
   .block-head {
     display: flex;
     align-items: baseline;
@@ -161,7 +173,9 @@
     justify-content: center;
     flex-shrink: 0;
   }
-  .block-head h2 { font-size: 1.5rem; }
+  .block-head h2 {
+    font-size: 1.5rem;
+  }
 
   .prose {
     max-width: 68ch;
@@ -180,7 +194,7 @@
   .prose ul li { padding-left: 4px; }
   .prose ul li::marker { color: var(--accent-ink); }
 
-  /* subgroups */
+  /* ---- sub-groups inside 逐步研討 ---- */
   .subgroup {
     margin-top: 34px;
     padding-top: 28px;
@@ -196,7 +210,7 @@
   }
   .subgroup .prose { font-size: 0.98rem; }
 
-  /* transcript */
+  /* prompt transcript */
   .transcript {
     margin-top: 14px;
     border-left: 2px solid var(--line);
@@ -205,7 +219,9 @@
     flex-direction: column;
     gap: 14px;
   }
-  .transcript .line { font-size: 0.92rem; }
+  .transcript .line {
+    font-size: 0.92rem;
+  }
   .transcript .who {
     font-family: 'JetBrains Mono', monospace;
     font-size: 0.7rem;
@@ -215,17 +231,12 @@
     display: block;
     margin-bottom: 3px;
   }
-  .transcript .quote { color: var(--ink-soft); font-style: italic; }
-  .transcript .result {
-    margin-top: 2px;
-    font-size: 0.88rem;
-    color: var(--accent-ink);
-    display: flex;
-    gap: 6px;
+  .transcript .quote {
+    color: var(--ink-soft);
+    font-style: italic;
   }
-  .transcript .result::before { content: "→"; flex-shrink: 0; }
 
-  /* pitfalls */
+  /* pitfalls list */
   .pitfall-list {
     list-style: none;
     margin: 14px 0 0;
@@ -278,7 +289,8 @@
     color: var(--ink-soft);
     cursor: default;
   }
-  .tech-chip:hover, .tech-chip:focus-visible {
+  .tech-chip:hover,
+  .tech-chip:focus-visible {
     border-color: var(--accent-soft-line);
     color: var(--accent-ink);
     outline: none;
@@ -323,8 +335,11 @@
     opacity: 1;
     transform: translateX(-50%) translateY(0);
   }
+  @media (prefers-reduced-motion: reduce) {
+    .tech-chip::after, .tech-chip::before { transition: none; }
+  }
 
-  /* decisions */
+  /* decision points */
   .decisions {
     margin-top: 36px;
     display: flex;
@@ -363,32 +378,11 @@
     color: var(--accent-ink);
     font-family: 'Work Sans', sans-serif;
   }
-  .decision p { margin: 0; font-size: 0.92rem; color: var(--ink); }
-
-  /* compare box */
-  .compare-box {
-    margin-top: 16px;
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 1px;
-    background: var(--line);
-    border: 1px solid var(--line);
-    border-radius: 10px;
-    overflow: hidden;
+  .decision p {
+    margin: 0;
+    font-size: 0.92rem;
+    color: var(--ink);
   }
-  .compare-col { background: var(--surface); padding: 16px 18px; }
-  .compare-col.after { background: var(--accent-soft); }
-  .compare-label {
-    font-family: 'JetBrains Mono', monospace;
-    font-size: 0.7rem;
-    letter-spacing: 0.04em;
-    text-transform: uppercase;
-    color: var(--ink-faint);
-    margin-bottom: 8px;
-    display: block;
-  }
-  .compare-col.after .compare-label { color: var(--accent-ink); }
-  .compare-col p { margin: 0; font-size: 0.92rem; color: var(--ink); }
 
   /* result cards */
   .results-grid {
@@ -422,7 +416,11 @@
     font-weight: 600;
     margin: 0 0 8px;
   }
-  .result-card p { font-size: 0.9rem; color: var(--ink-soft); margin: 0; }
+  .result-card p {
+    font-size: 0.9rem;
+    color: var(--ink-soft);
+    margin: 0;
+  }
 
   .result-card--clickable {
     display: block;
@@ -432,11 +430,6 @@
     color: inherit;
     cursor: pointer;
     transition: transform 0.15s ease, border-color 0.15s ease;
-    border: 1px solid var(--line-soft);
-    border-radius: 12px;
-    padding: 22px;
-    background: var(--surface);
-    box-shadow: var(--shadow);
   }
   .result-card--clickable .peek {
     text-transform: none;
@@ -446,15 +439,21 @@
     opacity: 0;
     transition: opacity 0.15s ease;
   }
-  .result-card--clickable:hover, .result-card--clickable:focus-visible {
+  .result-card--clickable:hover,
+  .result-card--clickable:focus-visible {
     border-color: var(--accent-soft-line);
     transform: translateY(-2px);
   }
   .result-card--clickable:hover .peek,
-  .result-card--clickable:focus-visible .peek { opacity: 1; }
-  .result-card--clickable:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  .result-card--clickable:focus-visible .peek {
+    opacity: 1;
+  }
+  .result-card--clickable:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+  }
 
-  /* modal */
+  /* ---- modal ---- */
   .modal-backdrop {
     position: fixed;
     inset: 0;
@@ -469,6 +468,7 @@
   }
   .modal-backdrop[hidden] { display: none; }
   .modal-backdrop.is-open { opacity: 1; }
+
   .modal {
     background: var(--surface-raised);
     border: 1px solid var(--line-soft);
@@ -483,7 +483,13 @@
     transform: translateY(10px) scale(0.98);
     transition: transform 0.18s ease;
   }
-  .modal-backdrop.is-open .modal { transform: translateY(0) scale(1); }
+  .modal-backdrop.is-open .modal {
+    transform: translateY(0) scale(1);
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .modal-backdrop, .modal { transition: none; }
+  }
+
   .modal-close {
     position: absolute;
     top: 18px;
@@ -495,12 +501,15 @@
     background: var(--surface);
     color: var(--ink-soft);
     font-size: 1.1rem;
+    line-height: 1;
     cursor: pointer;
     display: flex;
     align-items: center;
     justify-content: center;
   }
   .modal-close:hover { border-color: var(--accent-soft-line); color: var(--accent-ink); }
+  .modal-close:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
   .modal .kicker {
     font-family: 'JetBrains Mono', monospace;
     font-size: 0.72rem;
@@ -510,8 +519,16 @@
     display: block;
     margin-bottom: 10px;
   }
-  .modal h3 { font-size: 1.35rem; margin-bottom: 12px; padding-right: 30px; }
-  .modal .modal-lead { font-size: 0.95rem; color: var(--ink-soft); margin-bottom: 26px; }
+  .modal h3 {
+    font-size: 1.35rem;
+    margin-bottom: 12px;
+    padding-right: 30px;
+  }
+  .modal .modal-lead {
+    font-size: 0.95rem;
+    color: var(--ink-soft);
+    margin-bottom: 26px;
+  }
   .modal h5 {
     font-family: 'JetBrains Mono', monospace;
     font-size: 0.78rem;
@@ -522,6 +539,19 @@
     margin: 0 0 12px;
   }
   .modal-section + .modal-section { margin-top: 26px; }
+  .trigger-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .trigger-tags span {
+    font-size: 0.82rem;
+    padding: 5px 12px;
+    border-radius: 100px;
+    background: var(--accent-soft);
+    border: 1px solid var(--accent-soft-line);
+    color: var(--accent-ink);
+  }
   .modal-steps {
     list-style: none;
     margin: 0;
@@ -550,6 +580,7 @@
     align-items: center;
     justify-content: center;
   }
+  .modal-steps strong { font-weight: 600; }
   .modal-note {
     margin-top: 26px;
     padding: 14px 16px;
@@ -560,7 +591,7 @@
     color: var(--ink-soft);
   }
 
-  /* future */
+  /* future two column */
   .future-grid {
     margin-top: 22px;
     display: grid;
@@ -624,6 +655,156 @@
     gap: 10px;
   }
 
+  /* transcript result annotation — 用來標「這句prompt送出後，結果從什麼變成什麼」 */
+  .transcript .result {
+    margin-top: 2px;
+    font-size: 0.88rem;
+    color: var(--accent-ink);
+    display: flex;
+    gap: 6px;
+  }
+  .transcript .result::before { content: "→"; flex-shrink: 0; }
+
+  /* before / after compare — 用在有明確前後差異的關鍵決策點 */
+  .compare-box {
+    margin-top: 16px;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1px;
+    background: var(--line);
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    overflow: hidden;
+  }
+  .compare-col {
+    background: var(--surface);
+    padding: 16px 18px;
+  }
+  .compare-col.after { background: var(--accent-soft); }
+  .compare-label {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.7rem;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: var(--ink-faint);
+    margin-bottom: 8px;
+    display: block;
+  }
+  .compare-col.after .compare-label { color: var(--accent-ink); }
+  .compare-col p { margin: 0; font-size: 0.92rem; color: var(--ink); }
+
+  /* screenshots — 只放實際存在的畫面，不要用來佔位 */
+  .screenshot-grid {
+    margin-top: 22px;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 20px;
+  }
+  .screenshot-card {
+    margin: 0;
+    background: var(--surface);
+    border: 1px solid var(--line-soft);
+    border-radius: 12px;
+    overflow: hidden;
+    box-shadow: var(--shadow);
+  }
+  .screenshot-card img {
+    display: block;
+    width: 100%;
+    height: auto;
+    max-height: 420px;
+    object-fit: contain;
+    background: #fff;
+    border-bottom: 1px solid var(--line-soft);
+  }
+  .screenshot-card figcaption {
+    padding: 14px 16px;
+    font-size: 0.86rem;
+    color: var(--ink-soft);
+  }
+  .screenshot-card figcaption strong { color: var(--ink); font-weight: 600; display: block; margin-bottom: 2px; }
+
+  .illus-pair {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+    gap: 18px;
+    margin-top: 16px;
+  }
+  .illus-figure {
+    background: var(--surface);
+    border: 1px solid var(--line-soft);
+    border-radius: 10px;
+    padding: 14px;
+    margin: 0;
+  }
+  .illus-figure img {
+    width: 100%;
+    height: auto;
+    border-radius: 6px;
+    border: 1px solid var(--line);
+    display: block;
+  }
+  .illus-figure figcaption {
+    margin-top: 10px;
+    font-size: 0.75rem;
+    color: var(--ink-faint);
+    font-family: 'JetBrains Mono', monospace;
+    text-transform: uppercase;
+    letter-spacing: 0.03em;
+  }
+
+  .stat-row { display:grid; grid-template-columns:repeat(auto-fit,minmax(130px,1fr)); gap:14px; margin-top:22px; }
+  .stat-box { background:var(--surface); border:1px solid var(--line-soft); border-radius:10px; padding:18px 16px; box-shadow:var(--shadow); }
+  .stat-box .num { font-family:'Fraunces',serif; font-size:2rem; color:var(--accent-ink); line-height:1.1; }
+  .stat-box .lbl { font-size:0.82rem; color:var(--ink-soft); margin-top:4px; }
+
+  /* 導言：場景或數字切入的短段落 */
+  .lede { margin-top: 24px; max-width: 62ch; }
+  .lede p { margin: 0; font-size: 1.1rem; color: var(--ink); }
+  .lede p + p { margin-top: 0.8em; font-size: 1rem; color: var(--ink-soft); }
+
+  /* 3 個重點 */
+  .keypoints {
+    margin-top: 26px;
+    max-width: 62ch;
+    background: var(--surface-raised);
+    border: 1px solid var(--accent-soft-line);
+    border-left: 4px solid var(--accent);
+    border-radius: 10px;
+    padding: 18px 22px;
+  }
+  .keypoints-label {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.72rem;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--accent-ink);
+    margin-bottom: 10px;
+  }
+  .keypoints ol { margin: 0; padding-left: 1.3em; display: flex; flex-direction: column; gap: 8px; }
+  .keypoints li { font-size: 0.98rem; }
+  .keypoints li::marker { color: var(--accent-ink); font-family: 'JetBrains Mono', monospace; }
+
+  .block-lead { max-width: 68ch; font-size: 1.04rem; margin: 0 0 16px; }
+  .section-label {
+    font-size: 0.78rem; letter-spacing: 0.06em; text-transform: uppercase;
+    color: var(--accent-ink); font-family: 'JetBrains Mono', monospace; margin: 30px 0 6px;
+  }
+  .decision .compare-box { margin-top: 12px; }
+  .decision .illus-pair { margin-top: 12px; }
+
+  /* 結尾回扣導言 */
+  .coda {
+    max-width: 62ch;
+    margin: 0 0 40px;
+    font-family: 'Fraunces', 'Noto Serif TC', serif;
+    font-size: 1.2rem;
+    line-height: 1.6;
+    color: var(--ink);
+    border-top: 1px solid var(--line);
+    padding-top: 28px;
+  }
+
   @media (max-width: 600px) {
     .shell { padding: 0 18px 72px; }
     .topnav { padding: 22px 18px 0; }
@@ -634,369 +815,58 @@
 </style>
 </head>
 <body>
-
 <div class="topnav">
   <a href="index.html">← 案例集索引</a>
   <span class="mono" style="font-size:0.78rem; color: var(--ink-faint);">案例 04</span>
 </div>
-
 <div class="shell">
   <header class="entry-header">
-    <div class="eyebrow">AI 協作案例</div>
+    <div class="eyebrow">案例 04</div>
     <h1>個人藏書資料庫升級計畫</h1>
-    <p class="tldr">把 266 本書從平面 Excel 表格，變成可互動的神經網路視覺化＋Obsidian 知識圖譜——全程用 Claude 協作，不寫任何一行程式碼。</p>
-
-    <div class="meta-row">
-      <span class="tag accent">成果類型：HTML 視覺化 + Python 工具 + 知識圖譜</span>
-      <span class="tag">2026.08</span>
-      <span class="tag">266 本書</span>
-      <span class="tag">4 個協作階段</span>
-    </div>
-
-    <div class="for-who"><strong>適合誰看：</strong>有大量資料想整理視覺化、想讓 AI 處理重複性資料工作、或想把 Excel 資料接上 Obsidian 知識管理系統的人。</div>
+    <div class="lede"><p>266 本書全部躺在一份 Excel 裡，一列一本。</p><p>領域和關鍵字都標好了，卻只能用眼睛掃。資料整理好不等於用得上，很多人的個人知識管理就卡在這一步。</p></div>
+    <div class="meta-row"><span class="tag accent">成果類型：視覺化 + 同步工具</span><span class="tag">2026.08</span></div>
+    <div class="for-who"><strong>適合誰看：</strong>想把 Excel 清單變成可探索圖譜，或接上 Obsidian 的人。</div>
+    <div class="keypoints"><div class="keypoints-label">3 個重點</div><ol><li>資料一多就改用 <strong>Canvas</strong> 繪圖，266 本書才拖得動</li><li>Obsidian 同步選<strong>全量重建</strong>，舊連結會自動消失</li><li>節點很密時，<strong>點擊開面板</strong>比滑過去跳提示穩</li></ol></div>
   </header>
-
   <div class="layout">
-
-    <!-- 01 痛點說明 -->
-    <section class="block">
-      <div class="block-head">
-        <span class="block-num">01</span>
-        <h2>痛點說明</h2>
-      </div>
-      <div class="prose">
-        <ul>
-          <li>266 本書全部只存在一份 Excel 表格裡，打開來是一列一列的紀錄，看不出任何書籍之間的關係。</li>
-          <li>已經有 14 個學習領域的分類，每本書也各自標了 1–5 個關鍵字，但這些結構在平面表格裡完全發揮不出作用——只能眼睛掃，沒辦法「探索」。</li>
-          <li>想加一本新書或修改關鍵字，只能進 Excel 手動找、手動改，沒有任何快速搜尋或跨領域連結的方式。</li>
-          <li>想把這份書單拿出去分享或展示，也不知道怎麼呈現才有意思、才讓人看得下去。</li>
-        </ul>
-      </div>
+    <section class="block"><div class="block-head"><span class="block-num">01</span><h2>分類都標好了，卻只能用眼睛掃</h2></div><p class="block-lead">14 個學習領域、每本 1 到 5 個關鍵字，在平面表格裡完全發揮不出作用。</p><div class="prose"><ul><li>看不出書和書之間的<strong>關係</strong></li><li>新增或修改關鍵字，只能手動找、手動改</li><li>想分享書單，不知道怎麼呈現才有意思</li></ul></div></section><section class="block"><div class="block-head"><span class="block-num">02</span><h2>先把資料理乾淨，視覺化和同步才做得起來</h2></div><p class="block-lead">先把欄位精簡成 13 個、每列一本書，程式才能直接讀。</p><div class="transcript"><div class="line"><span class="who">Leo</span><span class="quote">「如果我修正關鍵字的話，MD 檔也會一起修正新的連結嗎？舊的就會自己斷開？」</span></div><div class="line"><span class="who">Claude</span><span class="quote">建議全量重建：每次清掉舊筆記，從 Excel 重新產生</span></div><div class="result">改完 Excel 雙擊執行檔，999 個關鍵字筆記自動重建，舊連結自動消失</div></div><div class="decisions"><div class="decisions-label">關鍵決策點</div><div class="decision"><span class="idx">1</span><div><h4>從 SVG 改成 Canvas 繪圖</h4><p>SVG 撐不住幾百個節點，改用 D3.js 加 Canvas，一樣是單一 HTML 檔。</p><div class="compare-box"><div class="compare-col before"><span class="compare-label">調整前</span><p>SVG 靜態圖，只有 120 本書，無法互動。</p></div><div class="compare-col after"><span class="compare-label">調整後</span><p>Canvas 力導向圖，281 個節點，可縮放、點擊、篩選。</p></div></div></div></div><div class="decision"><span class="idx">2</span><div><h4>提示框改成常駐面板</h4><p>節點密集時，游標稍微一動提示框就消失。改成點擊開啟、按 × 才關。</p></div></div><div class="decision"><span class="idx">3</span><div><h4>同步選全量重建，不做增量</h4><p>增量要追蹤每列變動，還可能留下舊連結。全量重建 266 本約 2 秒。</p></div></div></div><div class="section-label">用到的工具</div><div class="tech-chips"><span class="tech-chip" tabindex="0" data-tip="計算節點位置的力導向模擬">D3.js</span><span class="tech-chip" tabindex="0" data-tip="用畫布繪製大量節點，效能比 SVG 好">Canvas 2D</span><span class="tech-chip" tabindex="0" data-tip="讀取 Excel 書單">openpyxl</span><span class="tech-chip" tabindex="0" data-tip="用 wikilink 把筆記串成知識圖譜">Obsidian</span></div></section><section class="block"><div class="block-head"><span class="block-num">03</span><h2>一張可以探索的書單地圖</h2></div><p class="block-lead">三項成果都是本機檔案，點卡片看說明。</p><div class="results-grid"><button type="button" class="result-card result-card--clickable" data-modal="m-viz" aria-haspopup="dialog"><span class="kicker">HTML 視覺化<span class="peek">點看說明 ↗</span></span><h4>學習領域神經網路圖</h4><p>266 本書、14 個領域、50 個關鍵字篩選</p></button><button type="button" class="result-card result-card--clickable" data-modal="m-sync" aria-haspopup="dialog"><span class="kicker">同步工具<span class="peek">點看說明 ↗</span></span><h4>Obsidian 同步工具</h4><p>Excel 一鍵轉成 1,280 個筆記</p></button><button type="button" class="result-card result-card--clickable" data-modal="m-ppt" aria-haspopup="dialog"><span class="kicker">PowerPoint<span class="peek">點看說明 ↗</span></span><h4>案例分享投影片</h4><p>10 張投影片，自動產生</p></button></div></section><section class="block"><div class="block-head"><span class="block-num">04</span><h2>任何清單，都能變成知識圖譜</h2></div><p class="block-lead">同一套「Excel＋圖譜＋同步」架構，換成別的清單也適用。</p><div class="future-grid"><div class="future-col"><h3>本專案精進</h3><div class="prose"><ul><li>加入閱讀狀態，用顏色區分已讀、在讀、待讀</li><li>加入書摘，點節點就看得到</li></ul></div></div><div class="future-col"><h3>延伸應用</h3><div class="prose"><ul><li>電影、課程、Podcast 清單</li><li>團隊共用試算表，接上團隊的 Obsidian</li></ul></div></div></div></section>
+    <p class="coda">那份 266 列的 Excel 還在。只是現在改一格、按一下，圖譜就跟著更新。</p>
+    <section class="block checklist-block">
+      <h2>如果你也想試試看</h2>
+      <ul class="checklist"><li>Excel 至少準備名稱、分類、關鍵字三欄</li><li>先讓 Claude 規劃整理策略，再叫它動手</li><li>資料超過 50 筆，視覺化改用 Canvas 繪圖</li></ul>
     </section>
-
-    <!-- 02 逐步研討 -->
-    <section class="block">
-      <div class="block-head">
-        <span class="block-num">02</span>
-        <h2>逐步研討</h2>
-      </div>
-
-      <div class="subgroup">
-        <h3>Phase 01–02：資料清整與欄位設計</h3>
-        <div class="prose">
-          <ul>
-            <li>原始 Excel 欄位太多、格式不一致，先讓 Claude 協助精簡成 13 個核心欄位（書名、作者、出版社、出版年份、學習領域、關鍵字 1–5、書籍類型、電子書平台）。</li>
-            <li>14 個學習領域的命名由 Claude 提案，再由 Leo 確認——確保分類粒度適中，既不太細碎也不過於寬泛。</li>
-            <li>關鍵字策略：每本書限填 5 個，Claude 依書名與領域提議，Leo 逐一確認或修改。</li>
-          </ul>
-        </div>
-        <div class="transcript">
-          <div class="line">
-            <span class="who">Leo</span>
-            <span class="quote">「我有 266 本書的 Excel，欄位很亂，幫我整理成乾淨的格式。」</span>
-          </div>
-          <div class="line">
-            <span class="who">Claude</span>
-            <span class="quote">提案精簡欄位結構，並建議統一「電子書 / 實體書」類型標記方式，以利後續自動化處理。</span>
-          </div>
-          <div class="result">結果比對：原本欄位數量不固定、有空白有合併儲存格；整理後固定 13 欄，每行一本書，欄位含義明確，Python 腳本可直接讀取。</div>
-        </div>
-      </div>
-
-      <div class="subgroup">
-        <h3>Phase 03：神經網路視覺化</h3>
-        <div class="prose">
-          <ul>
-            <li>第一個想法是用 SVG 做靜態圖，但 266 個節點用 SVG 渲染效能差——Claude 建議改用 D3.js Canvas 2D 渲染，可以流暢支援 281 個互動節點（1 中心 + 14 領域 + 266 書籍）。</li>
-            <li>節點配置：書籍節點大小固定，領域節點依書本數量縮放，同領域書籍靠近力學模擬自然聚成群。</li>
-            <li>互動設計：左側 50 個高頻關鍵字 chip，點一下全圖篩選；點書籍節點，右側滑入常駐詳情面板（書名、作者、出版社、領域、關鍵字）。</li>
-          </ul>
-        </div>
-        <div class="transcript">
-          <div class="line">
-            <span class="who">Leo</span>
-            <span class="quote">「Continue from where you left off.」（接續上一 session，第一版視覺化只有 120 本）</span>
-          </div>
-          <div class="line">
-            <span class="who">Claude</span>
-            <span class="quote">發現舊版是早期 SVG 版本，只含部分書籍，決定全部重建——把所有 266 本書的資料嵌入 HTML 作為 inline JS 常數，改用 D3.js v7 force simulation + Canvas 2D 渲染。</span>
-          </div>
-          <div class="result">結果比對：舊版 SVG 靜態圖，120 本書，無互動；新版 Canvas 動態力導向圖，281 個節點全部上圖，支援平移、縮放、點擊、關鍵字篩選。</div>
-        </div>
-      </div>
-
-      <div class="subgroup">
-        <h3>Phase 04：Obsidian 知識圖譜串接</h3>
-        <div class="prose">
-          <ul>
-            <li>目標：Excel 修改後，只要執行一個檔案，Obsidian 的 Markdown 筆記就能自動同步更新。</li>
-            <li>方案評估：增量同步（只更新變動的行）vs. 全量重建（每次清空再重新生成所有 MD 檔）。</li>
-            <li>選擇全量重建——增量同步需要追蹤哪些行被改動，技術複雜度高，且有產生殘留舊關鍵字的風險；全量重建每次都能保證資料一致。</li>
-            <li>Vault 結構：書籍/（266 個 MD）+ 領域/（14 個 MD）+ 關鍵字/（999 個 MD）+ 藏書總覽.md，全部用 <code>[[wikilink]]</code> 相互連接，在 Obsidian Graph View 裡形成完整知識網絡。</li>
-          </ul>
-        </div>
-        <div class="transcript">
-          <div class="line">
-            <span class="who">Leo</span>
-            <span class="quote">「你把 Excel 串接成一個 MD 檔，讓 Obsidian 可以直接讀取做成網狀，然後要怎麼讓我修改 Excel 的同時，MD 也可以修改，如果不行就是給一個執行檔，修改完執行就能串接在一起。」</span>
-          </div>
-          <div class="line">
-            <span class="who">Leo</span>
-            <span class="quote">「我需要 Windows 執行檔，然後如果我修正關鍵字的話，MD 檔也會一起修正新的連結嗎？舊的就會自己斷開？」</span>
-          </div>
-          <div class="line">
-            <span class="who">Claude</span>
-            <span class="quote">確認全量重建策略：每次執行都清除舊 MD、從 Excel 重新生成，所以舊關鍵字 wikilink 自動消失、新的自動出現，無需手動管理。產出 .py + .bat（Windows）+ .command（Mac）三個檔案。</span>
-          </div>
-          <div class="result">結果比對：使用者需要手動管理 Obsidian 筆記（修改多個檔案） → 現在只需修改 Excel，雙擊 .bat，999 個關鍵字節點自動重建。</div>
-        </div>
-      </div>
-
-      <div class="subgroup">
-        <h3>踩過的坑</h3>
-        <ul class="pitfall-list">
-          <li>
-            <span class="mark">A</span>
-            <span class="text"><strong>視覺化只顯示 120 本，不是全部 266 本。</strong> 原來存在 workspace 的 HTML 是更早期的版本，是另一個 session 產出的舊檔。從對話 .jsonl 取出資料後全部重建，才補齊所有書籍。</span>
-          </li>
-          <li>
-            <span class="mark">B</span>
-            <span class="text"><strong>pptxgenjs 模組找不到。</strong> 環境安全政策封鎖了 npm install，一般裝法行不通。解法：發現 pptxgenjs 已預裝在非標準路徑，改用 <code>NODE_PATH=/usr/local/lib/.../node_modules node make.js</code> 繞過。</span>
-          </li>
-          <li>
-            <span class="mark">C</span>
-            <span class="text"><strong>Tooltip vs 常駐面板的設計取捨。</strong> 一開始做成 hover tooltip，但 266 個節點密集，很容易誤觸、面板閃動。改成「點擊後滑入右側面板，只有按 × 才關閉」的常駐模式，操作感更穩定。</span>
-          </li>
-        </ul>
-      </div>
-
-      <div class="subgroup">
-        <h3>用到的技術</h3>
-        <div class="tech-chips">
-          <span class="tech-chip" tabindex="0" data-tip="v7 force simulation，以力導向演算法讓書籍自然聚成領域群">D3.js v7</span>
-          <span class="tech-chip" tabindex="0" data-tip="Canvas 2D 渲染，比 SVG 更能流暢處理 281 個節點">Canvas 2D</span>
-          <span class="tech-chip" tabindex="0" data-tip="讀取 .xlsx 欄位，轉換成 Python dict 後產生 Markdown 檔">openpyxl</span>
-          <span class="tech-chip" tabindex="0" data-tip="Obsidian 知識圖譜的連結格式，[[書名]] 和 [[關鍵字]] 在 Graph View 形成節點">Wikilinks</span>
-          <span class="tech-chip" tabindex="0" data-tip="Windows 雙擊執行，自動找 Python 路徑、安裝依賴、執行 .py 腳本">.bat 腳本</span>
-          <span class="tech-chip" tabindex="0" data-tip="Mac 雙擊執行，同 .bat 邏輯的 bash 版本">.command 腳本</span>
-          <span class="tech-chip" tabindex="0" data-tip="用 Node.js 生成 .pptx 投影片，無需安裝 Office">pptxgenjs</span>
-        </div>
-      </div>
-
-      <div class="decisions">
-        <p class="decisions-label">關鍵決策點</p>
-        <div class="decision">
-          <span class="idx">1</span>
-          <div>
-            <h4>SVG → D3.js Canvas 渲染</h4>
-            <p>266 本書的 SVG 靜態渲染效能瓶頸明顯；改用 Canvas 2D + force simulation，同樣是純 HTML 單檔、無後端需求，但流暢度從「卡頓」升級為「可互動」。</p>
-            <div class="compare-box">
-              <div class="compare-col">
-                <span class="compare-label">調整前</span>
-                <p>SVG 靜態圖，120 本書，節點密集時完全無法互動</p>
-              </div>
-              <div class="compare-col after">
-                <span class="compare-label">調整後</span>
-                <p>Canvas 動態力導向，281 個節點，支援縮放 / 點擊 / 篩選</p>
-              </div>
-            </div>
-          </div>
-        </div>
-        <div class="decision">
-          <span class="idx">2</span>
-          <div>
-            <h4>Tooltip → 常駐右側面板</h4>
-            <p>節點密集環境下，hover tooltip 容易因游標微小偏移而閃爍消失，使用者每次都要重新定位。改成點擊觸發、手動關閉的常駐面板，瀏覽節點時可以放鬆移動游標。</p>
-          </div>
-        </div>
-        <div class="decision">
-          <span class="idx">3</span>
-          <div>
-            <h4>Obsidian 同步：增量追蹤 → 全量重建</h4>
-            <p>增量同步需要記錄每行的變更狀態，且修改關鍵字時舊 wikilink 可能殘留。全量重建每次清空再生成，永遠與 Excel 保持一致——執行速度夠快（266 本書約 2 秒），複雜度換簡單度值得。</p>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- 03 成果展示 -->
-    <section class="block">
-      <div class="block-head">
-        <span class="block-num">03</span>
-        <h2>成果展示</h2>
-      </div>
-      <div class="results-grid">
-        <button class="result-card--clickable" onclick="openModal('modal-viz')">
-          <div class="kicker">
-            HTML 視覺化
-            <span class="peek">點擊了解詳情 →</span>
-          </div>
-          <h4>學習領域神經網路圖</h4>
-          <p>266 本書 · 14 領域 · 50 個關鍵字篩選器 · D3.js 力導向 · 純單頁 HTML</p>
-        </button>
-
-        <button class="result-card--clickable" onclick="openModal('modal-sync')">
-          <div class="kicker">
-            Python + 執行檔
-            <span class="peek">點擊了解詳情 →</span>
-          </div>
-          <h4>Obsidian 同步工具</h4>
-          <p>Excel → 1,280 個 MD 節點 · Windows .bat / Mac .command 雙擊執行</p>
-        </button>
-
-        <button class="result-card--clickable" onclick="openModal('modal-ppt')">
-          <div class="kicker">
-            PowerPoint
-            <span class="peek">點擊了解詳情 →</span>
-          </div>
-          <h4>案例分享投影片</h4>
-          <p>10 張投影片 · 深色封面 + 淺色內頁 · pptxgenjs 自動生成</p>
-        </button>
-      </div>
-    </section>
-
-    <!-- 04 未來方向 -->
-    <section class="block">
-      <div class="block-head">
-        <span class="block-num">04</span>
-        <h2>未來方向</h2>
-      </div>
-      <div class="future-grid">
-        <div class="future-col">
-          <h3>本專案精進</h3>
-          <div class="prose">
-            <ul>
-              <li>加入書摘欄位，讓每個書籍節點點開後顯示核心金句或心得。</li>
-              <li>增加「閱讀狀態」標記（已讀 / 在讀 / 待讀），視覺化圖上用顏色或形狀區分。</li>
-              <li>加入書籍評分（1–5），讓 Claude 自動分析哪些領域的書評分最高。</li>
-              <li>Obsidian 同步工具加入「新增偵測」模式，只有新加的書才重建，提升大量書籍時的同步速度。</li>
-            </ul>
-          </div>
-        </div>
-        <div class="future-col">
-          <h3>延伸應用</h3>
-          <div class="prose">
-            <ul>
-              <li><strong>電影 / 影集資料庫</strong>：同樣的 Excel + D3 架構，換成類型 / 導演 / 年份作為領域節點。</li>
-              <li><strong>課程學習紀錄</strong>：Udemy、Coursera 課程清單，用技術棧作為領域分類。</li>
-              <li><strong>Podcast 精華庫</strong>：每集重點整理進 Excel，生成可探索的集數關係圖。</li>
-              <li><strong>團隊知識管理</strong>：同樣的同步工具，把共用 Google Sheet 接上團隊 Obsidian Vault。</li>
-            </ul>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- 05 如果你也想試試看 -->
-    <section class="block">
-      <div class="checklist-block">
-        <h2>如果你也想試試看</h2>
-        <p class="sub">把這套流程複製到你自己的資料庫</p>
-        <ul class="checklist">
-          <li>準備 Excel 資料，欄位至少要有：名稱、分類、關鍵字（可先空著）</li>
-          <li>告訴 Claude「我有哪些資料、需要補什麼」，讓它先規劃整理策略，不要直接叫它動手</li>
-          <li>批次修正：讓 Claude 寫 Python 腳本一次性處理，不要一筆一筆確認——資料量大時省的時間差很多</li>
-          <li>視覺化選型：資料量 &lt;50 筆用 SVG 就夠；&gt;50 筆改用 D3.js + Canvas 渲染才流暢</li>
-          <li>互動設計先想清楚：篩選器？常駐面板？還是 tooltip？節點密集時 tooltip 體驗很差</li>
-          <li>Obsidian 整合：下載 sync_to_obsidian.py + .bat，改好 Excel 路徑就能用，首次執行自動安裝 openpyxl</li>
-        </ul>
-      </div>
-    </section>
-
-  </div><!-- /.layout -->
-</div><!-- /.shell -->
-
-<!-- 視覺化工具 modal -->
-<div class="modal-backdrop" id="modal-viz" hidden role="dialog" aria-modal="true" aria-labelledby="modal-viz-title">
-  <div class="modal">
-    <button class="modal-close" onclick="closeModal('modal-viz')" aria-label="關閉">&#x2715;</button>
-    <span class="kicker">成果 01 — HTML 視覺化</span>
-    <h3 id="modal-viz-title">學習領域神經網路圖</h3>
-    <p class="modal-lead">純 HTML 單檔，無後端、無框架依賴，直接用瀏覽器打開即可使用。</p>
-    <div class="modal-section">
-      <h5>功能說明</h5>
-      <ol class="modal-steps">
-        <li><span class="step-num">1</span><span>左側 50 個高頻關鍵字 chip——點一下，非相關書籍淡出至 8% 透明度，相關書籍高亮並顯示到領域的連線。</span></li>
-        <li><span class="step-num">2</span><span>點擊任何書籍節點——右側滑入常駐詳情面板（書名、作者、出版社、領域徽章、關鍵字），只有按 × 才關閉。</span></li>
-        <li><span class="step-num">3</span><span>力導向自動排列——同領域書籍自然聚成群，領域節點依書本數量縮放大小。</span></li>
-        <li><span class="step-num">4</span><span>支援滑鼠滾輪縮放和拖曳平移，方便探索密集區域。</span></li>
-      </ol>
-    </div>
-    <div class="modal-note">檔案名稱：學習領域神經網路圖.html · 技術：D3.js v7 + Canvas 2D · 單檔 HTML，無需伺服器</div>
   </div>
 </div>
-
-<!-- Obsidian 同步工具 modal -->
-<div class="modal-backdrop" id="modal-sync" hidden role="dialog" aria-modal="true" aria-labelledby="modal-sync-title">
-  <div class="modal">
-    <button class="modal-close" onclick="closeModal('modal-sync')" aria-label="關閉">&#x2715;</button>
-    <span class="kicker">成果 02 — Python 同步工具</span>
-    <h3 id="modal-sync-title">Obsidian 同步工具</h3>
-    <p class="modal-lead">修改 Excel 後，雙擊一個執行檔，即可把所有書籍同步成 Obsidian 可讀的 Markdown 知識圖譜。</p>
-    <div class="modal-section">
-      <h5>Vault 結構</h5>
-      <ol class="modal-steps">
-        <li><span class="step-num">1</span><span><strong>書籍/</strong>　266 個 MD，每本一個節點，包含 YAML frontmatter 和所有 wikilink</span></li>
-        <li><span class="step-num">2</span><span><strong>領域/</strong>　14 個 MD，每個領域列出該領域所有書單</span></li>
-        <li><span class="step-num">3</span><span><strong>關鍵字/</strong>　999 個 MD，每個關鍵字列出所有相關書籍（跨領域）</span></li>
-        <li><span class="step-num">4</span><span><strong>藏書總覽.md</strong>　統計資訊 + 領域分布表 + TOP 20 關鍵字</span></li>
-      </ol>
-    </div>
-    <div class="modal-section">
-      <h5>執行方式</h5>
-      <ol class="modal-steps">
-        <li><span class="step-num">1</span><span>Windows：雙擊 <code>sync_to_obsidian.bat</code></span></li>
-        <li><span class="step-num">2</span><span>Mac：雙擊 <code>sync_to_obsidian.command</code></span></li>
-        <li><span class="step-num">3</span><span>首次執行自動安裝 openpyxl，之後直接用</span></li>
-      </ol>
-    </div>
-    <div class="modal-note">全量重建策略：每次執行清除舊 MD、從 Excel 重新生成，修改關鍵字後舊連結自動消失、新連結自動出現。</div>
-  </div>
-</div>
-
-<!-- PPT modal -->
-<div class="modal-backdrop" id="modal-ppt" hidden role="dialog" aria-modal="true" aria-labelledby="modal-ppt-title">
-  <div class="modal">
-    <button class="modal-close" onclick="closeModal('modal-ppt')" aria-label="關閉">&#x2715;</button>
-    <span class="kicker">成果 03 — PowerPoint 投影片</span>
-    <h3 id="modal-ppt-title">案例分享投影片</h3>
-    <p class="modal-lead">10 張投影片，深色封面 + 淺色內頁的雙色主題，由 pptxgenjs 腳本自動生成，無需手動排版。</p>
-    <div class="modal-section">
-      <h5>投影片結構</h5>
-      <ol class="modal-steps">
-        <li><span class="step-num">1</span><span>標題頁：專案名稱、摘要、數據摘要（266本 · 4階段 · 3種輸出 · 1鍵同步）</span></li>
-        <li><span class="step-num">2</span><span>痛點說明 + 整理前後對比</span></li>
-        <li><span class="step-num">3–7</span><span>協作流程總覽、Phase 01–04 詳細說明、關鍵決策點</span></li>
-        <li><span class="step-num">8–10</span><span>成果展示、未來方向、如果你也想試試看</span></li>
-      </ol>
-    </div>
-    <div class="modal-note">檔案：Leo藏書資料庫_案例分享.pptx · 技術：pptxgenjs + Node.js · 全程由 Claude 自動生成</div>
-  </div>
-</div>
-
 <footer>
-  <span>Leo 個人藏書資料庫升級計畫 · 2026.08</span>
-  <span>以 Claude Cowork 協作產出</span>
+  <span>Leo 的 AI 協作案例集</span>
+  <span class="mono">案例 04 / 2026</span>
 </footer>
-
+<div class="modal-backdrop" id="m-viz" hidden><div class="modal" role="dialog" aria-modal="true" aria-labelledby="m-viz-title"><button type="button" class="modal-close" aria-label="關閉">×</button><span class="kicker">HTML 視覺化</span><h3 id="m-viz-title">學習領域神經網路圖</h3><p class="modal-lead">單一 HTML 檔，不需要伺服器，用瀏覽器打開就能用。</p><div class="modal-section"><h5>運作邏輯</h5><ul class="modal-steps"><li><span class="step-num">1</span><span><strong>關鍵字篩選</strong> — 點一下，相關書籍高亮</span></li><li><span class="step-num">2</span><span><strong>點擊書籍</strong> — 右側滑出書籍詳情面板</span></li><li><span class="step-num">3</span><span><strong>自動排列</strong> — 同領域的書自然聚成一群</span></li></ul></div><div class="modal-note">本機檔案，沒有公開網址。</div></div></div><div class="modal-backdrop" id="m-sync" hidden><div class="modal" role="dialog" aria-modal="true" aria-labelledby="m-sync-title"><button type="button" class="modal-close" aria-label="關閉">×</button><span class="kicker">同步工具</span><h3 id="m-sync-title">Obsidian 同步工具</h3><p class="modal-lead">改完 Excel 雙擊執行檔，就同步成 Obsidian 筆記。</p><div class="modal-section"><h5>運作邏輯</h5><ul class="modal-steps"><li><span class="step-num">1</span><span><strong>書籍</strong> — 266 個筆記</span></li><li><span class="step-num">2</span><span><strong>領域</strong> — 14 個筆記</span></li><li><span class="step-num">3</span><span><strong>關鍵字</strong> — 999 個筆記</span></li><li><span class="step-num">4</span><span><strong>總覽</strong> — 1 個統計筆記</span></li></ul></div><div class="modal-note">Windows 用 .bat、Mac 用 .command，都是雙擊執行。</div></div></div><div class="modal-backdrop" id="m-ppt" hidden><div class="modal" role="dialog" aria-modal="true" aria-labelledby="m-ppt-title"><button type="button" class="modal-close" aria-label="關閉">×</button><span class="kicker">PowerPoint</span><h3 id="m-ppt-title">案例分享投影片</h3><p class="modal-lead">10 張投影片，由程式自動產生，不用手動排版。</p><div class="modal-section"><h5>運作邏輯</h5><ul class="modal-steps"><li><span class="step-num">1</span><span><strong>標題與痛點</strong> — 第 1 到 2 張</span></li><li><span class="step-num">2</span><span><strong>協作過程</strong> — 第 3 到 7 張</span></li><li><span class="step-num">3</span><span><strong>成果與延伸</strong> — 第 8 到 10 張</span></li></ul></div><div class="modal-note">本機檔案，沒有公開網址。</div></div></div>
 <script>
-  function openModal(id) {
-    const bd = document.getElementById(id);
-    bd.removeAttribute('hidden');
-    requestAnimationFrame(() => bd.classList.add('is-open'));
-    bd.addEventListener('click', function bgClick(e) {
-      if (e.target === bd) { closeModal(id); bd.removeEventListener('click', bgClick); }
-    });
-    document.addEventListener('keydown', function escKey(e) {
-      if (e.key === 'Escape') { closeModal(id); document.removeEventListener('keydown', escKey); }
-    });
+(function () {
+  var lastTrigger = null;
+  function open(bd, trig) {
+    lastTrigger = trig; bd.hidden = false;
+    requestAnimationFrame(function () { bd.classList.add('is-open'); });
+    bd.querySelector('.modal-close').focus();
   }
-
-  function closeModal(id) {
-    const bd = document.getElementById(id);
+  function close(bd) {
     bd.classList.remove('is-open');
-    bd.addEventListener('transitionend', () => bd.setAttribute('hidden', ''), { once: true });
+    setTimeout(function () { bd.hidden = true; }, 180);
+    if (lastTrigger) lastTrigger.focus();
   }
+  document.querySelectorAll('[data-modal]').forEach(function (t) {
+    t.addEventListener('click', function () { open(document.getElementById(t.dataset.modal), t); });
+  });
+  document.querySelectorAll('.modal-backdrop').forEach(function (bd) {
+    bd.querySelector('.modal-close').addEventListener('click', function () { close(bd); });
+    bd.addEventListener('click', function (e) { if (e.target === bd) close(bd); });
+  });
+  document.addEventListener('keydown', function (e) {
+    if (e.key !== 'Escape') return;
+    document.querySelectorAll('.modal-backdrop.is-open').forEach(close);
+  });
+})();
 </script>
 </body>
 </html>
